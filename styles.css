@@ -148,3 +148,46 @@
 @media (prefers-reduced-motion:reduce){
   .window,.sheet,.cover-leaf,.middle-flap{transition-duration:.01ms!important}
 }
+
+
+/* Exact three-fold geometry for the supplied PDF:
+   state 0: only 1; state 1: 2 | 5; state 2: 2 | 3 | 4. */
+.leaf-face,.base-panel,.back-view{
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.cover-leaf{
+  left:var(--panel-w);
+  transition:left var(--turn) cubic-bezier(.2,.72,.16,1),transform var(--turn) cubic-bezier(.2,.72,.16,1);
+}
+.middle-flap{
+  left:var(--panel-w);
+  transform-origin:right center;
+  transition:left var(--turn) cubic-bezier(.2,.72,.16,1),transform var(--turn) cubic-bezier(.2,.72,.16,1);
+}
+.base-panel.panel-3{
+  left:var(--panel-w);
+  z-index:2;
+  opacity:0;
+  transition:opacity var(--turn) ease;
+}
+.sheet[data-state="0"] .cover-leaf{left:var(--panel-w);transform:rotateY(0)}
+.sheet[data-state="1"] .cover-leaf,
+.sheet[data-state="2"] .cover-leaf{left:0;transform:rotateY(-180deg)}
+.sheet[data-state="0"] .middle-flap,
+.sheet[data-state="1"] .middle-flap{left:var(--panel-w);transform:rotateY(0)}
+.sheet[data-state="2"] .middle-flap{left:calc(var(--panel-w)*2);transform:rotateY(-180deg)}
+.sheet[data-state="2"] .base-panel.panel-3{opacity:1}
+.sheet.show-back .cover-leaf{pointer-events:none}
+.sheet.show-back .back-view{opacity:1;pointer-events:none}
+
+/* Keep true panel proportions on phones; the window camera zooms between folds. */
+@media (max-width:760px),(max-height:560px) and (pointer:coarse){
+  .window{overflow:visible!important}
+  .sheet{overflow:visible}
+  .cover-leaf,.middle-flap{width:var(--panel-w);height:var(--panel-h)}
+  .base-panel.panel-3{width:var(--panel-w);height:var(--panel-h)}
+  .window[data-state="0"],.window[data-state="1"],.window[data-state="2"]{width:var(--panel-w)!important}
+  .viewer{overflow:visible}
+}
