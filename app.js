@@ -333,15 +333,18 @@
     await new Promise(resolve => requestAnimationFrame(resolve));
     await wait(FOLD_MS);
 
-    // Keep the just-turned leaf as the front cover.
-    // Do not hand off to the old cover leaf: that caused a second movement
-    // and made panel 1 appear to slide/flip into the centre again.
-    sheet.classList.remove('return-turning');
-    sheet.classList.add('returned-front');
+    // The 6-to-1 turn is complete. Swap to the regular front-cover artwork
+    // in the exact same centred position, with transitions disabled for this frame.
+    // There is no second flip and no slide from the side.
+    sheet.classList.add('finish-return');
+    sheet.classList.remove('return-turning', 'returned-front');
     showBack = false;
     state = 0;
     phoneStep = 0;
     update();
+
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    sheet.classList.remove('finish-return');
 
     busy = false;
     update();
