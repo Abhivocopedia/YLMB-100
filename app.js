@@ -36,8 +36,10 @@
     { label: 'FULLY OPEN', copy: 'Panels 2 | 3 | 4', action: 'Close' }
   ];
 
+  // The stepped zoom sequence is for touch-first phone-sized devices only.
+  // A narrow desktop browser must continue using the simple desktop fold sequence.
   const isPhone = () =>
-    window.matchMedia('(max-width: 760px), (max-height: 560px) and (pointer: coarse)').matches;
+    window.matchMedia('(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 560px)').matches;
 
   const reducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
