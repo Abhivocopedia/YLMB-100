@@ -49,7 +49,7 @@
     {
       label: 'THE INVITATION · FULLY OPEN',
       copy: 'Fully open · Panels 2 | 3 | 4',
-      action: 'Fold & turn over ↻',
+      action: 'Fold and turn over',
       hint: '↶ Swipe right to fold back'
     }
   ];
@@ -107,7 +107,7 @@
     backButton.disabled = !loaded || busy || (state === 0 && !showBack);
     nextButton.disabled = !loaded || busy;
     turnOverButton.disabled = !loaded || busy;
-    turnOverButton.hidden = state !== 0;
+    turnOverButton.hidden = true;
     turnOverButton.textContent = showBack ? 'View front ↻' : 'Turn over ↻';
 
     dots.forEach((dot, index) => dot.classList.toggle('active', index === state));
@@ -192,7 +192,7 @@
 
 
   function closeEverythingAndTurnOver() {
-    if (!loaded || busy || state !== 2) return;
+    if (!loaded || busy || state !== 2 || showBack) return;
 
     const phone = isPhone();
     const duration = reducedMotion() ? 40 : FOLD_MS;
@@ -201,27 +201,27 @@
     busy = true;
     playFoldSound();
 
-    // Pull back to show the complete inside spread before folding the centre flap.
+    // Pull back to show all three inside panels while the second fold closes.
     if (phone) {
       const scale = scaleToFit(2);
       const shift = (panel.width - panel.width * 3 * scale) / 2;
       setMobileView(scale, shift);
     }
 
-    // First fold: 2 | 3 | 4 -> 2 | 5.
+    // Fold 2: panels 2|3|4 return to panels 2|5.
     state = 1;
     showBack = false;
     update();
 
     window.setTimeout(() => {
-      // Focus the remaining cover fold, then close 2 | 5 -> 1.
-      if (phone) setMobileView(1, 0);
+      // Focus the remaining outside flap on phones, then close the front cover.
+      if (phone) setMobileView(1, -panel.width);
       state = 0;
+      if (phone) setMobileView(1, 0);
       update();
 
       window.setTimeout(() => {
-        // The closed sheet now turns over automatically to the real back cover (6).
-        if (phone) setMobileView(1, 0);
+        // Only after the cover is shut, turn the entire sheet over to panel 6.
         showBack = true;
         playFoldSound();
         update();
@@ -416,18 +416,9 @@
 
   windowEl.addEventListener('click', () => {
     if (!loaded || busy || suppressClick) return;
-    if (showBack) {
-      showBack = false;
-      update();
-      return;
-    }
-    if (isPhone()) {
-      // A tap advances through the folds; swipe right performs the reverse fold.
-      if (state < 2) setStage(state + 1);
-      else setStage(1);
-    } else if (state < 2) {
-      setStage(state + 1);
-    }
+    // Every tap follows the same four visual states on phone and laptop:
+    // panel 1 -> panels 2|5 -> panels 2|3|4 -> close and turn to panel 6.
+    advance();
   });
 
   document.addEventListener('keydown', event => {
