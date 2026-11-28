@@ -144,7 +144,8 @@
     const panel = panelSize();
     busy = true;
 
-    // First fold: panel 5 returns over panel 4, revealing the 2 | 5 spread.
+    // Reverse fold 1: panel 4 folds back over panel 3.
+    // This returns the visible spread to panel 2 | panel 5.
     if (phone) {
       const scale = scaleToFit(2);
       setMobileView(scale, -panel.width * scale / 2);
@@ -153,13 +154,16 @@
     update();
     await wait(FOLD_MS);
 
-    // Second fold: bring panel 5 back over panel 2. Panel 2 must NOT
-    // rotate over panel 5. The final outside face is panel 6, revealed directly.
-    if (phone) setMobileView(1, 0);
-    state = 0;
+    // Reverse fold 2: panel 5 itself flips left over panel 2.
+    // Do not close panel 2 over panel 5 and do not turn the whole sheet.
+    sheet.classList.add('closing-back');
+    await wait(FOLD_MS);
+
+    // The folded stack is now closed. Reveal the centre outside panel 6 directly.
+    sheet.classList.remove('closing-back');
     showBack = true;
     update();
-    await wait(FOLD_MS);
+    await wait(220);
 
     busy = false;
     update();
@@ -168,8 +172,14 @@
   async function turnBackToFront() {
     if (!loaded || busy || !showBack) return;
     busy = true;
+
+    // Reopen directly to the front cover (panel 1).
+    sheet.classList.remove('closing-back');
     showBack = false;
+    state = 0;
+    if (isPhone()) setMobileView(1, 0);
     update();
+
     await wait(FOLD_MS);
     busy = false;
     update();
