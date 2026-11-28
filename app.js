@@ -260,8 +260,8 @@
   }
 
   async function useBundledPanels() {
-    // These six optimized crops were exported from the same Invitation.pdf.
-    // Their original outside-page order is panel 1 | 5 | 6, so map by position.
+    // Bundled crops provide an immediate, reliable first paint while PDF.js loads.
+    // Start all six image loads together so there is no panel-by-panel reveal.
     const bundled = {
       face1: 'assets/panel-6.webp',
       face2: 'assets/panel-2.webp',
@@ -271,14 +271,15 @@
       face6: 'assets/panel-5.webp'
     };
 
-    for (const [id, src] of Object.entries(bundled)) {
+    const entries = Object.entries(bundled);
+    for (const [id, src] of entries) {
       const image = $(id);
       image.style.left = '0';
       image.style.width = '100%';
       image.style.height = '100%';
       image.src = src;
-      await image.decode();
     }
+    await Promise.all(entries.map(([id]) => $(id).decode()));
 
     loaded = true;
     state = 0;
