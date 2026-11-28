@@ -22,7 +22,7 @@ This is a physical trifold sequence, not a conventional sequential page-turn boo
 
 ## Replace the artwork
 
-The app loads `Invitation.pdf` from the repository root automatically. A replacement two-page PDF can also be selected with the **Choose Invitation PDF** control. PDF.js renders the complete pages locally in the browser; there is no upload endpoint or server-side processing.
+The app loads `Invitation.pdf` from the repository root automatically. PDF.js renders both complete pages locally in the browser; there is no upload endpoint or server-side processing.
 
 Expected PDF order: outside **5 | 6 | 1** on page 1, inside **2 | 3 | 4** on page 2.
 
@@ -34,7 +34,7 @@ Run a local web server in this folder:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. A local server is needed for the PDF.js worker if you use the PDF replacement option. The bundled WebP artwork works without a runtime PDF file.
+Then open http://localhost:8000. The PDF.js library and worker load from CDN; the browser fetches `Invitation.pdf` from the same site.
 
 ## Publish with GitHub Pages
 
@@ -42,10 +42,10 @@ The repository is a plain static site. To publish it, open **Settings → Pages*
 
 ## Controls
 
-- **Open invitation:** reveal panels 2 | 5.
-- **Unfold completely:** reveal panels 2 | 3 | 4.
-- **Back:** reverse one fold.
-- **Turn over:** inspect panel 6 while closed.
+- **Tap 1:** open the front cover and reveal panels 2 | 5.
+- **Tap 2:** unfold to panels 2 | 3 | 4.
+- **Tap 3:** fold both flaps shut, then automatically turn over to panel 6.
+- Swipe right or the Back control reverses one fold before the final close.
 - Keyboard: left arrow back, right arrow or Enter forward, R reset.
 - Optional synthesized fold sound can be enabled at the top right.
 
