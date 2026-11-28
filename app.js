@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const $ = id => document.getElementById(id);
   const windowEl = $('window'), sheet = $('sheet');
   const next = $('nextButton'), back = $('backButton'), turnOver = $('turnOverButton');
