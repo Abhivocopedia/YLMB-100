@@ -24,6 +24,9 @@
   let busy = false;
   let loaded = false;
   let showBack = false;
+  // Phone-only reading sequence: front, panel 2, panel 3, panel 4, panel 5, back cover.
+  let phoneStep = 0;
+  let phoneView = { type: 'panel', index: 0 };
   let pointerStart = null;
   let suppressClick = false;
 
@@ -53,6 +56,19 @@
   function setMobileView(scale = 1, shift = 0) {
     windowEl.style.setProperty('--mobile-scale', String(scale));
     windowEl.style.setProperty('--mobile-shift', `${shift}px`);
+  }
+
+  function phoneShowSpread(panelCount) {
+    const { width } = panelSize();
+    const scale = scaleToFit(panelCount);
+    phoneView = { type: 'spread', count: panelCount };
+    setMobileView(scale, -width * scale * (panelCount - 1) / 2);
+  }
+
+  function phoneZoomPanel(panelIndex) {
+    const { width } = panelSize();
+    phoneView = { type: 'panel', index: panelIndex };
+    setMobileView(1, -width * panelIndex);
   }
 
   function panelSize() {
@@ -137,32 +153,7 @@
     else setDesktopStage(target);
   }
 
-  async function closeEverythingAndTurnOver() {
-    if (!loaded || busy || state !== 2 || showBack) return;
-
-    const phone = isPhone();
-    const panel = panelSize();
-    busy = true;
-
-    // Reverse fold 1: panel 4 folds back over panel 3.
-    // Keep the two-panel spread framed so panel 5 is clearly visible beside panel 2.
-    if (phone) {
-      const scale = scaleToFit(2);
-      setMobileView(scale, -panel.width * scale / 2);
-    }
-    state = 1;
-    update();
-    await wait(FOLD_MS);
-
-    // Hold the 2 | 5 spread briefly. The next fold must visibly start from panel 5.
-    await wait(420);
-
-    // Prepare the same flap on its left hinge without changing its position.
-    // Force that neutral pose to paint before starting the actual rotation.
-    sheet.classList.add('closing-back-prepare');
-    void sheet.offsetWidth;
-    await new Promise(resolve => requestAnimationFrame(resolve));
-
+  async function foldPanel5OntoPanel2AndReveal6() {
     // Load panel 6 onto the reverse face used only for this final closing fold.
     // The ordinary reverse of panel 5 is panel 4, but panel 6 is the required
     // visible outside cover during this final movement.
@@ -175,21 +166,100 @@
       console.warn('Panel 6 closing-face preload failed:', error);
     }
 
-    // Reverse fold 2: panel 5 visibly swings left over panel 2.
-    // Panel 6 rides on the moving reverse face; panel 4 is hidden for this fold.
-    // Keep the two-panel camera framing until the paper fold is complete.
+    // Change hinge while the flap is flat, then start the actual paper rotation.
+    sheet.classList.add('closing-back-prepare');
+    void sheet.offsetWidth;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    // Panel 5 folds left over panel 2; panel 6 is its visible reverse face.
     sheet.classList.add('closing-back');
     await wait(FOLD_MS);
 
-    // Only after panel 5 has landed over panel 2, reveal outside centre panel 6.
+    // Reveal the stationary panel-6 crop only after the flap has landed.
     sheet.classList.remove('closing-back', 'closing-back-prepare');
     showBack = true;
-    if (phone) setMobileView(1, 0);
+    if (isPhone()) phoneZoomPanel(0);
     update();
     await wait(220);
+  }
+
+  async function closeEverythingAndTurnOver() {
+    if (!loaded || busy || state !== 2 || showBack) return;
+
+    busy = true;
+
+    // Desktop reverse fold 1: panel 4 folds back over panel 3 to reveal 2 | 5.
+    state = 1;
+    update();
+    await wait(FOLD_MS);
+    await wait(420);
+
+    await foldPanel5OntoPanel2AndReveal6();
 
     busy = false;
     update();
+  }
+
+  async function advancePhone() {
+    if (!loaded || busy) return;
+
+    busy = true;
+    const panel = panelSize();
+
+    try {
+      if (phoneStep === 0) {
+        // Open panel 1 to the 2 | 5 spread, then automatically zoom into panel 2.
+        phoneShowSpread(2);
+        state = 1;
+        update();
+        await wait(FOLD_MS);
+        phoneZoomPanel(0);
+        await wait(FOLD_MS);
+        phoneStep = 1;
+      } else if (phoneStep === 1) {
+        // Pull back to show 2 | 5, then unfold the full 2 | 3 | 4 inside.
+        phoneShowSpread(2);
+        await wait(FOLD_MS);
+        await wait(220);
+        phoneShowSpread(3);
+        state = 2;
+        update();
+        await wait(FOLD_MS);
+        // Centre the camera on panel 3 once the three-panel spread is open.
+        phoneZoomPanel(1);
+        await wait(FOLD_MS);
+        phoneStep = 2;
+      } else if (phoneStep === 2) {
+        // Show the complete inside spread, then zoom into panel 4.
+        phoneShowSpread(3);
+        await wait(FOLD_MS);
+        phoneZoomPanel(2);
+        await wait(FOLD_MS);
+        phoneStep = 3;
+      } else if (phoneStep === 3) {
+        // Pull back, fold panel 4 over panel 3, reveal panel 5, then zoom into it.
+        phoneShowSpread(3);
+        await wait(FOLD_MS);
+        state = 1;
+        update();
+        await wait(FOLD_MS);
+        phoneZoomPanel(1);
+        await wait(FOLD_MS);
+        phoneStep = 4;
+      } else if (phoneStep === 4) {
+        // Pull back to 2 | 5 before folding panel 5 over panel 2 to reveal panel 6.
+        phoneShowSpread(2);
+        await wait(FOLD_MS);
+        await wait(220);
+        await foldPanel5OntoPanel2AndReveal6();
+        phoneStep = 5;
+      } else if (phoneStep === 5 && showBack) {
+        await turnBackToFront();
+      }
+    } finally {
+      busy = false;
+      update();
+    }
   }
 
   async function turnBackToFront() {
@@ -200,7 +270,8 @@
     sheet.classList.remove('closing-back');
     showBack = false;
     state = 0;
-    if (isPhone()) setMobileView(1, 0);
+    phoneStep = 0;
+    if (isPhone()) phoneZoomPanel(0);
     update();
 
     await wait(FOLD_MS);
@@ -213,6 +284,11 @@
 
     if (showBack) {
       void turnBackToFront();
+      return;
+    }
+
+    if (isPhone()) {
+      void advancePhone();
       return;
     }
 
@@ -321,7 +397,8 @@
     loaded = true;
     state = 0;
     showBack = false;
-    setMobileView(1, 0);
+    phoneStep = 0;
+    phoneZoomPanel(0);
     hideLoader();
     update();
   }
@@ -378,8 +455,9 @@
       loaded = true;
       state = 0;
       showBack = false;
+      phoneStep = 0;
       busy = false;
-      setMobileView(1, 0);
+      phoneZoomPanel(0);
       hideLoader();
       update();
     } catch (error) {
@@ -431,15 +509,20 @@
       if (busy) return;
       showBack = false;
       state = 0;
-      setMobileView(1, 0);
+      phoneStep = 0;
+      phoneZoomPanel(0);
+      sheet.classList.remove('closing-back', 'closing-back-prepare');
       update();
     }
   });
 
   window.addEventListener('resize', () => {
     if (!loaded || busy || !isPhone()) return;
-    const panel = panelSize();
-    setMobileView(1, showBack || state === 0 ? 0 : -panel.width);
+    if (phoneView.type === 'spread') {
+      phoneShowSpread(phoneView.count);
+    } else {
+      phoneZoomPanel(showBack ? 0 : phoneView.index);
+    }
   });
 
   update();
