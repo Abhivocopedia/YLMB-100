@@ -170,8 +170,19 @@ body{
   z-index:12;
   opacity:0;
   transform:none;
-  transition:opacity 180ms ease;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  backface-visibility:visible;
+  -webkit-backface-visibility:visible;
+  overflow:visible;
+  transition:opacity 180ms ease,transform var(--fold-time) cubic-bezier(.2,.72,.16,1);
   pointer-events:none;
+}
+.back-view .front{transform:rotateY(0deg)}
+.back-view .back{transform:rotateY(180deg)}
+.back-view.return-turning{
+  transform:rotateY(-180deg);
+  opacity:1;
 }
 /* During the second reverse fold, panel 5 flips left across panel 2.
    This is the same physical flap that showed panel 4 on its inside face. */
@@ -212,6 +223,10 @@ body{
   left:0;
   opacity:1;
   transform:none;
+}
+.sheet.show-back.return-turning .back-view{
+  transform:rotateY(-180deg);
+  opacity:1;
 }
 /* Once panel 5 has folded back onto panel 2, reveal only panel 6. */
 .sheet.show-back .cover-leaf,
