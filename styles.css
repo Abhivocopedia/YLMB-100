@@ -266,10 +266,10 @@ body{
   z-index:4;
   /* Panel 1 has three blank ruled lines in its lower section.
      Align the guest name and address rows with those three writing spaces. */
-  top:70.4%;
+  top:72.5%;
   left:10%;
   width:80%;
-  height:16.5%;
+  height:17.25%;
   display:grid;
   grid-template-rows:repeat(3,minmax(0,1fr));
   color:#32123f;
