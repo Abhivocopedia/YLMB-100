@@ -155,7 +155,9 @@
     await wait(FOLD_MS);
 
     // Reverse fold 2: panel 5 itself flips left over panel 2.
+    // Zoom to one panel at the same time on phones.
     // Do not close panel 2 over panel 5 and do not turn the whole sheet.
+    if (phone) setMobileView(1, 0);
     sheet.classList.add('closing-back');
     await wait(FOLD_MS);
 
