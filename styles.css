@@ -5,6 +5,13 @@
   font-weight:400;
   font-display:swap;
 }
+@font-face{
+  font-family:"Karnata GTN";
+  src:url("assets/fonts/KarnataGTN-SemiBold.woff2") format("woff2");
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+}
 :root{
   color-scheme:dark;
   --paper-width:min(30vw,440px,calc((100vh - 40px)/2.121212));
@@ -266,16 +273,16 @@ body{
   z-index:4;
   /* Panel 1 has three blank ruled lines in its lower section.
      Align the guest name and address rows with those three writing spaces. */
-  top:72.5%;
+  top:70.7%;
   left:10%;
   width:80%;
-  height:17.25%;
+  height:16.45%;
   display:grid;
   grid-template-rows:repeat(3,minmax(0,1fr));
   color:#32123f;
   font-family:"Karnata GTN",cursive;
-  font-size:clamp(10px,calc(var(--paper-width)*.038),17px);
-  font-weight:400;
+  font-size:clamp(10px,calc(var(--paper-width)*.04),18px);
+  font-weight:600;
   line-height:1.05;
   text-align:center;
   pointer-events:none;
