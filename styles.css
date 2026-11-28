@@ -264,10 +264,12 @@ body{
 .cover-guest-details{
   position:absolute;
   z-index:4;
-  top:47.7%;
+  /* Panel 1 has three blank ruled lines in its lower section.
+     Align the guest name and address rows with those three writing spaces. */
+  top:70.4%;
   left:10%;
   width:80%;
-  height:11.4%;
+  height:16.5%;
   display:grid;
   grid-template-rows:repeat(3,minmax(0,1fr));
   color:#32123f;
