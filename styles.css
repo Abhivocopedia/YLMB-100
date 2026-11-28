@@ -61,7 +61,8 @@ body{
   touch-action:pan-y;
 }
 .window.show-back{
-  /* Panel 6 is revealed directly; the whole booklet does not rotate. */
+  /* Panel 6 is a single panel: shrink the viewport to its width so it stays centred. */
+  width:var(--paper-width)!important;
   transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1));
 }
 .sheet{
