@@ -163,7 +163,20 @@
     void sheet.offsetWidth;
     await new Promise(resolve => requestAnimationFrame(resolve));
 
-    // Reverse fold 2: panel 5 visibly swings left and folds over panel 2.
+    // Load panel 6 onto the reverse face used only for this final closing fold.
+    // The ordinary reverse of panel 5 is panel 4, but panel 6 is the required
+    // visible outside cover during this final movement.
+    const closingFace6 = $('closingFace6');
+    const panel6Image = $('face6');
+    closingFace6.src = panel6Image.currentSrc || panel6Image.src;
+    try {
+      await closingFace6.decode();
+    } catch (error) {
+      console.warn('Panel 6 closing-face preload failed:', error);
+    }
+
+    // Reverse fold 2: panel 5 visibly swings left over panel 2.
+    // Panel 6 rides on the moving reverse face; panel 4 is hidden for this fold.
     // Keep the two-panel camera framing until the paper fold is complete.
     sheet.classList.add('closing-back');
     await wait(FOLD_MS);
