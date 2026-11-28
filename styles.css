@@ -74,6 +74,9 @@ body{
 }
 .sheet[data-state="0"]{left:calc(-1*var(--paper-width))}
 .sheet[data-state="1"],.sheet[data-state="2"]{left:0}
+.window[data-state="0"]{width:var(--paper-width)}
+.window[data-state="1"]{width:calc(var(--paper-width)*2)}
+.window[data-state="2"]{width:calc(var(--paper-width)*3)}
 
 /* No artificial panel borders, gaps or frames: the PDF artwork supplies them. */
 .leaf-face,.base-panel,.back-view{
