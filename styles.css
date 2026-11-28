@@ -186,6 +186,12 @@ body{
   transform:rotateY(-180deg);
   z-index:10;
 }
+/* Panel 3 folds out of sight as the final panel-5-to-panel-6 turn begins. */
+.sheet.closing-back .base-panel.panel-3{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
 .sheet.closing-back .middle-flap .back{
   /* Panel 4 is not the final cover; never let it flash through this turn. */
   opacity:0;
