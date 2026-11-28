@@ -181,10 +181,25 @@ body{
   z-index:10;
 }
 .sheet.closing-back .middle-flap{
-  /* Negative rotation swings the visible page-5 face toward the viewer first. */
+  /* Negative rotation swings the page-5 face away and brings panel 6 forward. */
   transform-origin:left center;
   transform:rotateY(-180deg);
   z-index:10;
+}
+.sheet.closing-back .middle-flap .back{
+  /* Panel 4 is not the final cover; never let it flash through this turn. */
+  opacity:0;
+  visibility:hidden;
+}
+.middle-flap .closing-face{
+  /* Counter-rotate the panel-6 artwork so it becomes the visible reverse face. */
+  transform:rotateY(180deg);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 80ms linear;
+}
+.sheet.closing-back .middle-flap .closing-face{
+  opacity:1;
 }
 .sheet.show-back .back-view{
   left:0;
