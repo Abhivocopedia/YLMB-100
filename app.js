@@ -567,14 +567,34 @@
     const dy = event.clientY - pointerStart.y;
     pointerStart = null;
 
-    // A swipe has priority over tap navigation and must not trigger a second action.
-    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+    // A clear horizontal swipe takes priority over tap navigation.
+    const horizontalSwipe =
+      Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.15;
 
-    suppressClick = true;
-    window.setTimeout(() => { suppressClick = false; }, 500);
+    if (horizontalSwipe) {
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 500);
 
-    if (dx < 0) advance();
-    else reverse();
+      if (dx < 0) advance();
+      else reverse();
+      return;
+    }
+
+    // Mobile browsers can retarget or omit the synthetic click after pointer
+    // capture. Handle a stationary touch/pen tap here so both screen halves work.
+    const tapMovement = Math.max(Math.abs(dx), Math.abs(dy));
+    if (tapMovement <= 24) {
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 500);
+
+      if (event.clientX >= window.innerWidth / 2) advance();
+      else reverse();
+    }
+    // Larger non-horizontal movement is a vertical gesture, not navigation.
+  });
+
+  viewer.addEventListener('pointercancel', () => {
+    pointerStart = null;
   });
 
   viewer.addEventListener('click', event => {
