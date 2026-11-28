@@ -81,7 +81,7 @@
     if(['BUTTON','INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;
     if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();if(showBack){showBack=false;update();}else setStage(state===2?0:state+1);}
     if(e.key==='ArrowLeft'){e.preventDefault();setStage(state-1);}
-    if(e.key.toLowerCase()==='r'){showBack=false;setStage(0);}
+    if(e.key.toLowerCase()==='r'){showBack=false;if(state===0)update();else setStage(0);}
   });
   update();autoLoad();
 })();
