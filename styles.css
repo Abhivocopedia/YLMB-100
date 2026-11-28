@@ -25,3 +25,10 @@
 @media(max-width:760px){:root{--panel-w:min(27vw,220px,40vh)}.experience{padding:14px 12px 20px}.top-caption{display:none}.stage-label{margin-bottom:15px}.controls{grid-template-columns:auto auto 1fr;gap:8px}.progress{justify-self:center}.step-copy{display:none}.button-group{grid-column:1/-1;justify-content:center}.nav-button{padding:10px 13px;font-size:10px}.keyboard-note{display:none}}
 @media(max-height:560px){:root{--panel-w:min(18vw,250px,38vh)}.stage-label{margin-bottom:8px}.gesture-hint{margin-top:8px}.experience{padding-top:8px;padding-bottom:18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+.loader-panel{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(17,3,23,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:1;visibility:visible;transition:opacity .35s,visibility .35s}
+.loader-panel.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-card{width:min(420px,calc(100vw - 36px));padding:30px 28px 24px;border:1px solid #c99bd577;border-radius:22px;background:linear-gradient(145deg,#3e124a,#21072a);box-shadow:0 24px 90px #09010d99;text-align:center}
+.loader-symbol{font-size:26px;color:#e9c7f2}.loader-card h1{margin:12px 0 8px;font:600 23px 'Playfair Display',serif;color:#fff4ff}.loader-card p{font-size:12px;line-height:1.7;color:#dfc4e6}.loader-track{height:3px;margin:18px 0 20px;border-radius:10px;background:#ffffff20;overflow:hidden}.loader-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b868c5,#f0d4f7);transition:width .35s}
+.upload-button{display:inline-flex;justify-content:center;align-items:center;padding:12px 20px;border:1px solid #e5b8ed;border-radius:28px;background:linear-gradient(110deg,#a956b2,#6e287d);color:#fff;font:600 12px 'DM Sans';cursor:pointer;box-shadow:0 6px 18px #17051c55}
+#pdfPicker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.loader-footnote{margin-bottom:0!important;font-size:10px!important;color:#b995c2!important}.loader-footnote code{color:#efdbf4}
