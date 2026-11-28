@@ -9,7 +9,7 @@ The supplied PDF is two pages in A4 landscape (297 × 210 mm). Each side is divi
 - Outside (PDF page 1): **5 | 6 | 1** from left to right. Panel **1**, at the right edge, is the front cover; panel **6**, at the centre, is the back cover.
 - Inside (PDF page 2): **2 | 3 | 4** from left to right. Panel **2** is the reverse of front cover **1**.
 
-`Invitation.pdf` is the artwork source. PDF.js renders each complete PDF side as one continuous image, and the fold faces reveal aligned regions of that image. The fold joints do not add borders or gaps.
+`Invitation.pdf` is the artwork source. PDF.js crops each of its six equal panels independently from the original PDF. The six packaged WebP crops act as an instant fallback while the PDF loads. No added panel borders or gaps are used.
 
 ## Interactive fold sequence
 
@@ -47,6 +47,6 @@ The repository is a plain static site. To publish it, open **Settings → Pages*
 - **Tap 3:** fold both flaps shut, then automatically turn over to panel 6.
 - Swipe right or the Back control reverses one fold before the final close.
 - Keyboard: left arrow back, right arrow or Enter forward, R reset.
-- Optional synthesized fold sound can be enabled at the top right.
+- The landing view contains only the invitation; there are no sound controls or synthesized sounds.
 
 No framework, build step, or third-party flipbook library is required. PDF.js is loaded from cdnjs to render the source invitation PDF.
