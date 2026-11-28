@@ -34,3 +34,8 @@
 #pdfPicker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.loader-footnote{margin-bottom:0!important;font-size:10px!important;color:#b995c2!important}.loader-footnote code{color:#efdbf4}
 
 .sheet[data-state="2"] .middle-flap .back{opacity:0;background:transparent;border:0;box-shadow:none}
+
+/* Turn the closed card over in 3D to inspect its reverse face. */
+.window{transform-style:preserve-3d;transition:width var(--turn),transform var(--turn)}
+.window.show-back{transform:rotateY(180deg)}
+.back-view{transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
