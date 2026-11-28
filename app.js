@@ -13,7 +13,7 @@
   const stages = [
     {label:'THE INVITATION · CLOSED',copy:'Closed · Front 1 / Back 6',action:'Open invitation →',hint:'↗ Tap to open the invitation'},
     {label:'THE FIRST FOLD · HALF OPEN',copy:'Half open · Panels 2 | 5',action:'Unfold completely →',hint:'↗ Open the centre flap to continue'},
-    {label:'THE INVITATION · FULLY OPEN',copy:'Fully open · Panels 2 | 3 | 4',action:'Close invitation ↶',hint:'↶ Fold the invitation closed'}
+    {label:'THE INVITATION · FULLY OPEN',copy:'Fully open · Panels 2 | 3 | 4',action:'Fold closed ↶',hint:'↶ Fold the invitation closed'}
   ];
   function setLoader(title,message,progress=0){loaderTitle.textContent=title;loaderMessage.textContent=message;loaderProgress.style.width=`${Math.max(0,Math.min(100,progress))}%`;loader.classList.remove('is-hidden');}
   function hideLoader(){loader.classList.add('is-hidden');}
@@ -26,6 +26,7 @@
   }
   function chirp(){if(!soundOn)return;try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(520,audioContext.currentTime);o.frequency.exponentialRampToValueAtTime(250,audioContext.currentTime+.13);g.gain.setValueAtTime(.0001,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.035,audioContext.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.17);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.18);}catch(_){/* optional */}}
   function setStage(target){if(!loaded||busy||target<0||target>2||target===state)return;showBack=false;busy=true;chirp();state=target;update();setTimeout(()=>{busy=false;update();},reduced()?40:1120);}
+  function advance(){if(showBack){showBack=false;update();return;}if(state===2){setStage(1);setTimeout(()=>setStage(0),reduced()?70:1150);}else setStage(state+1);}
 
   async function renderPanelSet(pdf){
     if(pdf.numPages!==2)throw new Error(`This invitation needs a two-page PDF. The selected file has ${pdf.numPages} page(s).`);
@@ -77,14 +78,14 @@
     }
   }
 
-  next.addEventListener('click',()=>{if(showBack){showBack=false;update();return;}setStage(state===2?0:state+1);});
+  next.addEventListener('click',advance);
   back.addEventListener('click',()=>{if(showBack){showBack=false;update();return;}setStage(state-1);});
   turnOver.addEventListener('click',()=>{if(state!==0||!loaded)return;showBack=!showBack;chirp();update();});
   soundToggle.addEventListener('click',()=>{soundOn=!soundOn;soundToggle.setAttribute('aria-pressed',String(soundOn));soundToggle.querySelector('span:last-child').textContent=soundOn?'Sound on':'Sound off';chirp();});
   windowEl.addEventListener('click',()=>{if(!loaded||busy)return;if(showBack){showBack=false;update();return;}if(state<2)setStage(state+1);});
   document.addEventListener('keydown',e=>{
     if(['BUTTON','INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;
-    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();if(showBack){showBack=false;update();}else setStage(state===2?0:state+1);}
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();advance();}
     if(e.key==='ArrowLeft'){e.preventDefault();setStage(state-1);}
     if(e.key.toLowerCase()==='r'){showBack=false;if(state===0)update();else setStage(0);}
   });
