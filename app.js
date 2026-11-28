@@ -1,9 +1,5 @@
 (() => {
   'use strict';
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
 
   const $ = id => document.getElementById(id);
   const windowEl = $('window');
@@ -15,7 +11,6 @@
   const stepCopy = $('stepCopy');
   const gestureHint = $('gestureHint');
   const dots = [...document.querySelectorAll('.progress-dot')];
-  const soundToggle = $('soundToggle');
   const picker = $('pdfPicker');
   const loader = $('loaderPanel');
   const loaderTitle = $('loaderTitle');
@@ -23,39 +18,27 @@
   const loaderProgress = $('loaderProgress');
 
   const FOLD_MS = 1050;
-  const FOCUS_MS = 620;
+  const FOCUS_MS = 500;
+  const PANEL_IDS = ['face1', 'face2', 'face3', 'face4', 'face5', 'face6'];
+
   let state = 0;
   let busy = false;
   let loaded = false;
   let showBack = false;
-  let soundOn = false;
-  let audioContext = null;
   let pointerStart = null;
   let suppressClick = false;
 
   const stages = [
-    {
-      label: 'THE INVITATION · CLOSED',
-      copy: 'Front cover · Panel 1',
-      action: 'Open invitation →',
-      hint: '↗ Tap or swipe to open'
-    },
-    {
-      label: 'THE FIRST FOLD · HALF OPEN',
-      copy: 'First fold · Panels 2 | 5',
-      action: 'Unfold completely →',
-      hint: '↗ Open the centre flap'
-    },
-    {
-      label: 'THE INVITATION · FULLY OPEN',
-      copy: 'Fully open · Panels 2 | 3 | 4',
-      action: 'Fold and turn over',
-      hint: '↶ Swipe right to fold back'
-    }
+    { label: 'CLOSED', copy: 'Panel 1', action: 'Open' },
+    { label: 'FIRST FOLD', copy: 'Panels 2 | 5', action: 'Unfold' },
+    { label: 'FULLY OPEN', copy: 'Panels 2 | 3 | 4', action: 'Close' }
   ];
 
-  const isPhone = () => window.matchMedia('(max-width: 760px), (max-height: 560px) and (pointer: coarse)').matches;
-  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isPhone = () =>
+    window.matchMedia('(max-width: 760px), (max-height: 560px) and (pointer: coarse)').matches;
+
+  const reducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setLoader(title, message, progress = 0) {
     loaderTitle.textContent = title;
@@ -76,195 +59,155 @@
   function panelSize() {
     const face = windowEl.querySelector('.leaf-face');
     return {
-      width: face.offsetWidth || 280,
-      height: face.offsetHeight || 594
+      width: face?.offsetWidth || 300,
+      height: face?.offsetHeight || 636
     };
   }
 
-  function scaleToFit(spreadState) {
-    const panel = panelSize();
-    const panelCount = spreadState + 1;
-    const availableWidth = Math.max(220, window.innerWidth - 24);
-    const availableHeight = Math.max(300, window.innerHeight - 32);
-    return Math.min(
-      1,
-      availableWidth / (panel.width * panelCount),
-      availableHeight / panel.height
-    );
+  function scaleToFit(panelCount) {
+    const { width, height } = panelSize();
+    const availableWidth = Math.max(220, window.innerWidth - 28);
+    const availableHeight = Math.max(260, window.innerHeight - 28);
+    return Math.min(1, availableWidth / (width * panelCount), availableHeight / height);
   }
 
   function update() {
     const current = stages[state];
+
     windowEl.dataset.state = String(state);
     sheet.dataset.state = String(state);
     sheet.classList.toggle('show-back', showBack);
     windowEl.classList.toggle('show-back', showBack);
 
-    stageLabel.textContent = showBack ? 'THE INVITATION · BACK COVER' : current.label;
-    stepCopy.textContent = showBack ? 'Back cover · Panel 6' : current.copy;
-
-    nextButton.textContent = showBack ? 'Return to front →' : current.action;
+    stageLabel.textContent = showBack ? 'BACK COVER' : current.label;
+    stepCopy.textContent = showBack ? 'Panel 6' : current.copy;
+    nextButton.textContent = showBack ? 'Front' : current.action;
     backButton.disabled = !loaded || busy || (state === 0 && !showBack);
     nextButton.disabled = !loaded || busy;
     turnOverButton.disabled = !loaded || busy;
     turnOverButton.hidden = true;
-    turnOverButton.textContent = showBack ? 'View front ↻' : 'Turn over ↻';
 
     dots.forEach((dot, index) => dot.classList.toggle('active', index === state));
-    gestureHint.innerHTML =
-      `<span>${showBack ? '↻' : current.hint.slice(0, 1)}</span>` +
-      (showBack ? 'Turn back to the front cover' : current.hint.slice(1));
-    gestureHint.style.opacity = state === 2 && !showBack ? '.55' : '1';
+    gestureHint.textContent = showBack ? 'Tap to return' : '';
   }
 
-  function playFoldSound() {
-    if (!soundOn) return;
-    try {
-      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(520, audioContext.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(250, audioContext.currentTime + 0.13);
-      gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.035, audioContext.currentTime + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.17);
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.start();
-      oscillator.stop(audioContext.currentTime + 0.18);
-    } catch (_) {
-      // Audio is an optional enhancement.
-    }
+  function wait(ms) {
+    return new Promise(resolve => window.setTimeout(resolve, reducedMotion() ? 40 : ms));
   }
 
   function setDesktopStage(target) {
-    if (target < 0 || target > 2 || target === state) return;
+    if (!loaded || busy || target < 0 || target > 2 || target === state) return;
+
     busy = true;
     showBack = false;
-    state = target;
     setMobileView(1, 0);
-    playFoldSound();
+    state = target;
     update();
-    window.setTimeout(() => {
+
+    wait(FOLD_MS).then(() => {
       busy = false;
       update();
-    }, reducedMotion() ? 40 : FOLD_MS);
+    });
   }
 
-  function setPhoneStage(target) {
-    if (target < 0 || target > 2 || target === state) return;
+  async function setPhoneStage(target) {
+    if (!loaded || busy || target < 0 || target > 2 || target === state) return;
 
-    const from = state;
-    const widestSpread = Math.max(from, target);
     const panel = panelSize();
-    const panelCount = widestSpread + 1;
-    const zoomOut = scaleToFit(widestSpread);
-    const zoomShift = -panel.width * zoomOut * (panelCount - 1) / 2;
+    const panelCount = target + 1;
+    const scale = scaleToFit(panelCount);
+    const shift = -panel.width * scale * (panelCount - 1) / 2;
 
     busy = true;
     showBack = false;
-    playFoldSound();
-
-    // Pull back far enough to see the whole fold while the paper moves.
-    setMobileView(zoomOut, zoomShift);
+    setMobileView(scale, shift);
     state = target;
     update();
 
-    window.setTimeout(() => {
-      // Focus the next leaf after the fold:
-      // stage 1 -> centre outside panel; stage 2 -> centre inside panel.
-      const focusShift = target === 0 ? 0 : -panel.width;
-      setMobileView(1, focusShift);
+    await wait(FOLD_MS);
 
-      window.setTimeout(() => {
-        busy = false;
-        update();
-      }, reducedMotion() ? 40 : FOCUS_MS);
-    }, reducedMotion() ? 40 : FOLD_MS);
+    // Focus the next leaf: panel 5 after the first fold, panel 3 when fully open.
+    setMobileView(1, target === 0 ? 0 : -panel.width);
+    await wait(FOCUS_MS);
+
+    busy = false;
+    update();
   }
 
   function setStage(target) {
-    if (!loaded || busy || target < 0 || target > 2 || target === state) return;
-    if (isPhone()) setPhoneStage(target);
+    if (isPhone()) void setPhoneStage(target);
     else setDesktopStage(target);
   }
 
-
-  function closeEverythingAndTurnOver() {
+  async function closeEverythingAndTurnOver() {
     if (!loaded || busy || state !== 2 || showBack) return;
 
     const phone = isPhone();
-    const duration = reducedMotion() ? 40 : FOLD_MS;
     const panel = panelSize();
-
     busy = true;
-    playFoldSound();
 
-    // Pull back to show all three inside panels while the second fold closes.
+    // Pull back to the whole inside spread before the two physical folds close.
     if (phone) {
-      const scale = scaleToFit(2);
-      const shift = -panel.width * scale;
-      setMobileView(scale, shift);
+      const scale = scaleToFit(3);
+      setMobileView(scale, -panel.width * scale);
     }
 
-    // Fold 2: panels 2|3|4 return to panels 2|5.
+    // Fold two: 2 | 3 | 4 -> 2 | 5.
     state = 1;
-    showBack = false;
     update();
+    await wait(FOLD_MS);
 
-    window.setTimeout(() => {
-      // Focus the remaining outside flap on phones, then close the front cover.
-      if (phone) setMobileView(1, -panel.width);
-      state = 0;
-      if (phone) setMobileView(1, 0);
-      update();
+    // Fold one: 2 | 5 -> 1.
+    if (phone) setMobileView(1, 0);
+    state = 0;
+    update();
+    await wait(FOLD_MS);
 
-      window.setTimeout(() => {
-        // Only after the cover is shut, turn the entire sheet over to panel 6.
-        showBack = true;
-        playFoldSound();
-        update();
+    // Turn the closed sheet over. The reverse face is the centre crop, panel 6.
+    if (phone) setMobileView(1, 0);
+    showBack = true;
+    update();
+    await wait(FOLD_MS);
 
-        window.setTimeout(() => {
-          busy = false;
-          update();
-        }, duration);
-      }, duration);
-    }, duration);
+    busy = false;
+    update();
   }
 
   function advance() {
+    if (!loaded || busy) return;
+
     if (showBack) {
       showBack = false;
       update();
       return;
     }
+
     if (state === 2) {
-      closeEverythingAndTurnOver();
+      void closeEverythingAndTurnOver();
       return;
     }
+
     setStage(state + 1);
   }
 
   function reverse() {
+    if (!loaded || busy) return;
+
     if (showBack) {
       showBack = false;
       update();
-      return;
+    } else {
+      setStage(state - 1);
     }
-    setStage(state - 1);
   }
 
   async function renderPanelSet(pdf) {
     if (pdf.numPages !== 2) {
-      throw new Error(`Expected the two-page invitation PDF, received ${pdf.numPages} page(s).`);
+      throw new Error(`Expected a two-page A4 landscape PDF; received ${pdf.numPages} page(s).`);
     }
 
-    // Keep each PDF side as ONE continuous image. The panel faces display
-    // offsets of that exact image, so the artwork at both fold joints lines up.
-    // Outside PDF, left to right: panel 5 | panel 6 | panel 1.
-    // Inside PDF, left to right: panel 2 | panel 3 | panel 4.
+    // PDF page 1 is outside: left-to-right 5 | 6 | 1.
+    // PDF page 2 is inside: left-to-right 2 | 3 | 4.
     const sides = [
       { pageNumber: 1, ids: ['face5', 'face6', 'face1'] },
       { pageNumber: 2, ids: ['face2', 'face3', 'face4'] }
@@ -273,7 +216,7 @@
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex++) {
       const side = sides[sideIndex];
       const page = await pdf.getPage(side.pageNumber);
-      const viewport = page.getViewport({ scale: 1.5 });
+      const viewport = page.getViewport({ scale: 2.2 });
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d', { alpha: false });
 
@@ -286,41 +229,83 @@
         background: '#ffffff'
       }).promise;
 
-      const fullSideImage = canvas.toDataURL('image/webp', 0.94);
-      for (let panelIndex = 0; panelIndex < side.ids.length; panelIndex++) {
+      for (let panelIndex = 0; panelIndex < 3; panelIndex++) {
+        const x0 = Math.round(canvas.width * panelIndex / 3);
+        const x1 = Math.round(canvas.width * (panelIndex + 1) / 3);
+        const crop = document.createElement('canvas');
+        const cropContext = crop.getContext('2d', { alpha: false });
+
+        crop.width = x1 - x0;
+        crop.height = canvas.height;
+        cropContext.drawImage(canvas, x0, 0, x1 - x0, canvas.height, 0, 0, x1 - x0, canvas.height);
+
         const image = $(side.ids[panelIndex]);
-        image.style.width = '300%';
+        image.style.left = '0';
+        image.style.width = '100%';
         image.style.height = '100%';
-        image.style.left = `-${panelIndex * 100}%`;
-        image.src = fullSideImage;
+        image.src = crop.toDataURL('image/webp', 0.94);
         await image.decode();
+
+        crop.width = 0;
+        crop.height = 0;
       }
 
       page.cleanup();
       canvas.width = 0;
       canvas.height = 0;
-      setLoader(
-        'Preparing your invitation',
-        `Rendering PDF side ${sideIndex + 1} of 2…`,
-        sideIndex === 0 ? 48 : 92
-      );
+      setLoader('Preparing invitation', `Rendering side ${sideIndex + 1} of 2…`, sideIndex === 0 ? 48 : 94);
     }
   }
 
-  async function loadPdf(source) {
+  async function useBundledPanels() {
+    // These six optimized crops were exported from the same Invitation.pdf.
+    // Their original outside-page order is panel 1 | 5 | 6, so map by position.
+    const bundled = {
+      face1: 'assets/panel-6.webp',
+      face2: 'assets/panel-2.webp',
+      face3: 'assets/panel-3.webp',
+      face4: 'assets/panel-4.webp',
+      face5: 'assets/panel-1.webp',
+      face6: 'assets/panel-5.webp'
+    };
+
+    for (const [id, src] of Object.entries(bundled)) {
+      const image = $(id);
+      image.style.left = '0';
+      image.style.width = '100%';
+      image.style.height = '100%';
+      image.src = src;
+      await image.decode();
+    }
+
+    loaded = true;
+    state = 0;
+    showBack = false;
+    setMobileView(1, 0);
+    hideLoader();
+    update();
+  }
+
+  async function autoLoad() {
+    // Show the bundled artwork immediately so a CDN/PDF fetch failure can never
+    // leave a blank PC or phone screen. The uploaded PDF then replaces these crops.
+    try {
+      await useBundledPanels();
+    } catch (assetError) {
+      console.warn('Bundled invitation artwork failed to load:', assetError);
+    }
+
     if (!window.pdfjsLib) {
-      setLoader('PDF renderer unavailable', 'The PDF rendering library did not load. Check your connection and refresh.');
+      if (!loaded) setLoader('Invitation unavailable', 'The invitation artwork could not be loaded.');
       return;
     }
 
     try {
-      setLoader('Preparing your invitation', 'Opening the two-page A4 landscape invitation PDF…', 8);
-
-      const loadingTask = source instanceof File
-        ? pdfjsLib.getDocument({ data: new Uint8Array(await source.arrayBuffer()) })
-        : pdfjsLib.getDocument({ url: source });
-
-      const pdf = await loadingTask.promise;
+      setLoader('Preparing invitation', 'Opening the original invitation PDF…', 8);
+      const response = await fetch('Invitation.pdf', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Invitation.pdf could not be fetched.');
+      const data = new Uint8Array(await response.arrayBuffer());
+      const pdf = await pdfjsLib.getDocument({ data }).promise;
       await renderPanelSet(pdf);
 
       loaded = true;
@@ -331,98 +316,67 @@
       hideLoader();
       update();
     } catch (error) {
-      console.error('Invitation PDF could not be rendered:', error);
-      setLoader(
-        'Invitation PDF could not be opened',
-        `${error.message || 'The PDF could not be read.'} Choose the two-page invitation PDF to retry.`
-      );
+      console.warn('PDF render failed; retaining the bundled PDF-derived panels:', error);
+      if (loaded) hideLoader();
+      else setLoader('Invitation unavailable', 'The original invitation could not be opened.');
     }
   }
 
-  async function autoLoad() {
-    if (!window.pdfjsLib) {
-      setLoader('PDF renderer unavailable', 'The PDF rendering library did not load. Check your connection and refresh.');
-      return;
-    }
+  picker.addEventListener('change', async () => {
+    const file = picker.files?.[0];
+    if (!file || !window.pdfjsLib) return;
 
+    busy = true;
+    setLoader('Preparing invitation', 'Opening the selected PDF…', 8);
     try {
-      setLoader('Preparing your invitation', 'Loading the invitation PDF…', 4);
-      const response = await fetch('Invitation.pdf', { cache: 'force-cache' });
-      if (!response.ok) throw new Error('Invitation.pdf was not found in the site root.');
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      const loadingTask = pdfjsLib.getDocument({ data: bytes });
-      const pdf = await loadingTask.promise;
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       await renderPanelSet(pdf);
-
       loaded = true;
       state = 0;
       showBack = false;
+      busy = false;
       setMobileView(1, 0);
       hideLoader();
       update();
     } catch (error) {
-      console.warn('Automatic PDF loading failed:', error);
-      setLoader(
-        'Your invitation is ready',
-        'Choose the supplied two-page A4 invitation PDF. It will be rendered directly and folded in the browser.',
-        0
-      );
+      busy = false;
+      if (loaded) hideLoader();
+      else setLoader('Invitation unavailable', error.message || 'The PDF could not be opened.');
     }
-  }
-
-  picker.addEventListener('change', () => {
-    const file = picker.files && picker.files[0];
-    if (file) loadPdf(file);
   });
 
   nextButton.addEventListener('click', advance);
   backButton.addEventListener('click', reverse);
-  turnOverButton.addEventListener('click', () => {
-    if (!loaded || busy || state !== 0) return;
-    showBack = !showBack;
-    playFoldSound();
-    update();
-  });
 
-  soundToggle.addEventListener('click', () => {
-    soundOn = !soundOn;
-    soundToggle.setAttribute('aria-pressed', String(soundOn));
-    soundToggle.querySelector('span:last-child').textContent = soundOn ? 'Sound on' : 'Sound off';
-    playFoldSound();
-  });
-
-  // On phones the invitation itself is the entire interface: tap to open,
-  // swipe left to unfold, swipe right to fold back / inspect the reverse cover.
   windowEl.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch') pointerStart = { x: event.clientX, y: event.clientY };
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+      pointerStart = { x: event.clientX, y: event.clientY };
+    }
   });
 
   windowEl.addEventListener('pointerup', event => {
-    if (!isPhone() || event.pointerType !== 'touch' || !pointerStart) return;
+    if (!pointerStart) return;
+
     const dx = event.clientX - pointerStart.x;
     const dy = event.clientY - pointerStart.y;
     pointerStart = null;
 
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+
     suppressClick = true;
     window.setTimeout(() => { suppressClick = false; }, 350);
 
     if (dx < 0) advance();
-    else if (state === 0 && !showBack) {
-      showBack = true;
-      update();
-    } else reverse();
+    else reverse();
   });
 
   windowEl.addEventListener('click', () => {
-    if (!loaded || busy || suppressClick) return;
-    // Every tap follows the same four visual states on phone and laptop:
-    // panel 1 -> panels 2|5 -> panels 2|3|4 -> close and turn to panel 6.
-    advance();
+    if (!suppressClick) advance();
   });
 
   document.addEventListener('keydown', event => {
     if (['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
     if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       advance();
@@ -430,19 +384,20 @@
       event.preventDefault();
       reverse();
     } else if (event.key.toLowerCase() === 'r') {
+      if (busy) return;
       showBack = false;
-      if (state === 0) update();
-      else setStage(0);
+      state = 0;
+      setMobileView(1, 0);
+      update();
     }
   });
 
-  // Keep the phone focus centred correctly if the user rotates the device.
   window.addEventListener('resize', () => {
     if (!loaded || busy || !isPhone()) return;
     const panel = panelSize();
-    setMobileView(1, state === 1 ? -panel.width / 2 : 0);
+    setMobileView(1, showBack || state === 0 ? 0 : -panel.width);
   });
 
   update();
-  autoLoad();
+  void autoLoad();
 })();
