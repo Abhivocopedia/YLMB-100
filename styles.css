@@ -228,26 +228,22 @@ body{
   transform:rotateY(-180deg);
   opacity:1;
 }
-/* Keep the turned panel-6 leaf as panel 1 after the return flip.
-   It remains in the same place, so there is no second slide or old cover animation. */
-.sheet.returned-front{
-  /* The turned leaf rotates to the left of its hinge; shift the sheet one panel
-     right so the reverse face lands exactly in the viewer's single-panel window. */
+/* Finish the 6-to-1 flip by swapping to the normal front cover in place.
+   The sheet is already centred; this hand-off must not animate or move. */
+.sheet.finish-return{
+  left:calc(-1*var(--paper-width))!important;
+  transition:none!important;
+}
+.sheet.finish-return .back-view{
   left:var(--paper-width)!important;
-  transition:none!important;
-}
-.sheet.returned-front .back-view{
-  left:0!important;
-  opacity:1!important;
-  transform:rotateY(-180deg)!important;
-  transition:none!important;
-  z-index:12;
-}
-.sheet.returned-front .cover-leaf,
-.sheet.returned-front .middle-flap,
-.sheet.returned-front .base-panel{
   opacity:0!important;
-  pointer-events:none!important;
+  transform:none!important;
+  transition:none!important;
+}
+.sheet.finish-return .cover-leaf{
+  transform:rotateY(0deg)!important;
+  opacity:1!important;
+  transition:none!important;
 }
 /* Once panel 5 has folded back onto panel 2, reveal only panel 6. */
 .sheet.show-back .cover-leaf,
