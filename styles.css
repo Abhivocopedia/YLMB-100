@@ -174,9 +174,16 @@ body{
 }
 /* During the second reverse fold, panel 5 flips left across panel 2.
    This is the same physical flap that showed panel 4 on its inside face. */
-.sheet.closing-back .middle-flap{
+.sheet.closing-back-prepare .middle-flap{
+  /* Change the hinge while the flap is flat; this prevents a pivot snap. */
   transform-origin:left center;
-  transform:rotateY(180deg);
+  transform:rotateY(0deg);
+  z-index:10;
+}
+.sheet.closing-back .middle-flap{
+  /* Negative rotation swings the visible page-5 face toward the viewer first. */
+  transform-origin:left center;
+  transform:rotateY(-180deg);
   z-index:10;
 }
 .sheet.show-back .back-view{
