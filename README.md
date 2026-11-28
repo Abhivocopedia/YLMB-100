@@ -1,44 +1,47 @@
 # YLMB-100 Interactive Trifold Invitation
 
-A responsive, static-site trifold invitation using the supplied two-sided A4 landscape PDF.
+A responsive static-site recreation of the supplied two-sided A4 landscape invitation.
 
 ## Physical panel layout
 
-The provided PDF has two pages in A4 landscape orientation (297 × 210 mm). Each page is divided into three equal vertical panels:
+The supplied PDF is two pages in A4 landscape (297 × 210 mm). Each side is divided into three equal vertical panels, each 99 × 210 mm:
 
-- Outside side (PDF page 1): **1 | 5 | 6** from left to right.
-- Inside side (PDF page 2): **2 | 3 | 4** from left to right.
-- Each panel: **99 × 210 mm**.
+- Outside (PDF page 1): **1 | 5 | 6** from left to right.
+- Inside (PDF page 2): **2 | 3 | 4** from left to right.
+
+The six panel faces are bundled as optimized WebP images in `assets/`, so the invitation opens immediately without requiring the PDF at runtime.
 
 ## Interactive fold sequence
 
-1. **Closed:** front cover panel **1**. Use **Turn over** to inspect back cover panel **6**.
-2. **First opening:** the front cover swings left and reveals **2 | 5**.
-3. **Fully open:** the centre flap swings right and reveals **2 | 3 | 4**.
+1. **Closed:** front cover **1**. Use **Turn over** to inspect back cover **6**.
+2. **First opening:** the front flap swings left, revealing **2 | 5**.
+3. **Fully opened:** the centre flap swings right, revealing **2 | 3 | 4**.
 
-This is a two-fold trifold interaction, not a conventional sequential page-turn book. The folds are animated with CSS 3D transforms. PDF.js renders the two PDF pages in the browser and crops their six equal thirds into the panel faces.
+This is a physical trifold sequence, not a conventional sequential page-turn book. CSS 3D transforms animate the two hinged folds.
 
-## Load the PDF
+## Replace the artwork
 
-The app automatically looks for a file named Invitation.pdf beside index.html. If it is not present, choose the PDF using the on-screen **Choose Invitation PDF** control. The PDF is processed locally in the browser; no upload endpoint or server-side processing is used.
+The app also supports loading a two-page PDF from the on-screen **Choose Invitation PDF** control. The browser uses PDF.js to render both pages and crops each side into three equal vertical panels. The PDF is processed locally in the browser; there is no upload endpoint or server-side processing.
 
-The app expects a two-page A4 landscape PDF with the outside panels ordered 1 | 5 | 6 on page 1 and the inside panels ordered 2 | 3 | 4 on page 2.
+Expected PDF order: outside **1 | 5 | 6** on page 1, inside **2 | 3 | 4** on page 2.
 
 ## Run locally
+
+Run a local web server in this folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. A local web server is required for PDF fetching and the PDF.js worker; do not open the page directly with a file:// URL.
+Then open http://localhost:8000. A local server is needed for the PDF.js worker if you use the PDF replacement option. The bundled WebP artwork works without a runtime PDF file.
 
 ## Controls
 
 - **Open invitation:** reveal panels 2 | 5.
 - **Unfold completely:** reveal panels 2 | 3 | 4.
 - **Back:** reverse one fold.
-- **Turn over:** inspect panel 6 while the invitation is closed.
+- **Turn over:** inspect panel 6 while closed.
 - Keyboard: left arrow back, right arrow or Enter forward, R reset.
-- Optional synthesized fold sound can be enabled from the top-right control.
+- Optional synthesized fold sound can be enabled at the top right.
 
-No framework, build step, or third-party flipbook library is required. PDF.js is loaded from cdnjs.
+No framework, build step, or third-party flipbook library is required. PDF.js is loaded from cdnjs only for replacing the brochure PDF.
