@@ -169,12 +169,21 @@
     update();
   }
 
+  async function turnBackToFront() {
+    if (!loaded || busy || !showBack) return;
+    busy = true;
+    showBack = false;
+    update();
+    await wait(FOLD_MS);
+    busy = false;
+    update();
+  }
+
   function advance() {
     if (!loaded || busy) return;
 
     if (showBack) {
-      showBack = false;
-      update();
+      void turnBackToFront();
       return;
     }
 
@@ -190,8 +199,7 @@
     if (!loaded || busy) return;
 
     if (showBack) {
-      showBack = false;
-      update();
+      void turnBackToFront();
     } else {
       setStage(state - 1);
     }
