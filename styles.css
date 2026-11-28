@@ -113,3 +113,46 @@
 @media (prefers-reduced-motion:reduce){
   .window{transition-duration:.01ms!important}
 }
+
+
+/* Fold fixes: keep the original PDF artwork continuous and remove added panel frames. */
+.leaf-face,.base-panel,.back-view{
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.leaf-face img,.base-panel img,.back-view img{
+  max-width:none;
+  object-fit:fill;
+}
+.middle-flap{
+  transform-origin:center center;
+}
+.sheet[data-state="2"] .middle-flap{
+  transform:rotateY(-180deg);
+}
+.sheet[data-state="2"] .base-panel.panel-4{
+  visibility:visible;
+}
+
+/* On phones the spread stays wider than the viewport; the camera moves to each leaf. */
+@media (max-width:760px),(max-height:560px) and (pointer:coarse){
+  .window{
+    width:var(--panel-w)!important;
+    height:var(--panel-h);
+    overflow:visible;
+    transform-origin:left center;
+  }
+  .window[data-state="0"],.window[data-state="1"],.window[data-state="2"]{
+    width:var(--panel-w)!important;
+  }
+  .sheet{
+    width:calc(var(--panel-w)*3);
+    height:var(--panel-h);
+    overflow:visible;
+  }
+  .viewer{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){
+  .window,.sheet,.cover-leaf,.middle-flap{transition-duration:.01ms!important}
+}
