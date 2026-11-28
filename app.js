@@ -145,7 +145,7 @@
     busy = true;
 
     // Reverse fold 1: panel 4 folds back over panel 3.
-    // This returns the visible spread to panel 2 | panel 5.
+    // Keep the two-panel spread framed so panel 5 is clearly visible beside panel 2.
     if (phone) {
       const scale = scaleToFit(2);
       setMobileView(scale, -panel.width * scale / 2);
@@ -154,16 +154,24 @@
     update();
     await wait(FOLD_MS);
 
-    // Reverse fold 2: panel 5 itself flips left over panel 2.
-    // Zoom to one panel at the same time on phones.
-    // Do not close panel 2 over panel 5 and do not turn the whole sheet.
-    if (phone) setMobileView(1, 0);
+    // Hold the 2 | 5 spread briefly. The next fold must visibly start from panel 5.
+    await wait(420);
+
+    // Prepare the same flap on its left hinge without changing its position.
+    // Force that neutral pose to paint before starting the actual rotation.
+    sheet.classList.add('closing-back-prepare');
+    void sheet.offsetWidth;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    // Reverse fold 2: panel 5 visibly swings left and folds over panel 2.
+    // Keep the two-panel camera framing until the paper fold is complete.
     sheet.classList.add('closing-back');
     await wait(FOLD_MS);
 
-    // The folded stack is now closed. Reveal the centre outside panel 6 directly.
-    sheet.classList.remove('closing-back');
+    // Only after panel 5 has landed over panel 2, reveal outside centre panel 6.
+    sheet.classList.remove('closing-back', 'closing-back-prepare');
     showBack = true;
+    if (phone) setMobileView(1, 0);
     update();
     await wait(220);
 
