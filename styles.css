@@ -168,24 +168,24 @@ body{
   left:var(--paper-width);
   z-index:12;
   opacity:0;
-  transform:rotateY(-90deg);
-  transform-origin:left center;
-  transition:
-    transform var(--fold-time) cubic-bezier(.2,.72,.16,1),
-    opacity 100ms linear;
+  transform:none;
+  transition:opacity 180ms ease;
   pointer-events:none;
+}
+/* During the second reverse fold, panel 5 flips left across panel 2.
+   This is the same physical flap that showed panel 4 on its inside face. */
+.sheet.closing-back .middle-flap{
+  transform-origin:left center;
+  transform:rotateY(180deg);
+  z-index:10;
 }
 .sheet.show-back .back-view{
+  left:0;
   opacity:1;
-  transform:rotateY(0deg);
+  transform:none;
 }
-/* Panel 5 is folded back over the panel-2 side. Panel 2 does not flip
-   over panel 5; the centre outside face (panel 6) is revealed in-place. */
-.sheet.show-back .cover-leaf{
-  opacity:0;
-  transform:rotateY(-180deg);
-  pointer-events:none;
-}
+/* Once panel 5 has folded back onto panel 2, reveal only panel 6. */
+.sheet.show-back .cover-leaf,
 .sheet.show-back .middle-flap,
 .sheet.show-back .base-panel{
   opacity:0;
@@ -269,3 +269,7 @@ body{
 .upload-button{display:none!important}
 #pdfPicker{display:none!important}
 .loader-footnote{display:none!important}
+
+@media(max-width:760px),(max-height:560px) and (pointer:coarse){
+  .window.show-back{width:var(--paper-width)!important}
+}
