@@ -221,7 +221,7 @@
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex++) {
       const side = sides[sideIndex];
       const page = await pdf.getPage(side.pageNumber);
-      const viewport = page.getViewport({ scale: 1.65 });
+      const viewport = page.getViewport({ scale: 1.17 });
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d', { alpha: false });
 
