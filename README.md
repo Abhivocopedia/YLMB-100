@@ -35,6 +35,10 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. A local server is needed for the PDF.js worker if you use the PDF replacement option. The bundled WebP artwork works without a runtime PDF file.
 
+## Publish with GitHub Pages
+
+The repository is a plain static site. To publish it, open **Settings → Pages** in this repository, choose **Deploy from a branch**, select **main** and **/(root)**, then save. GitHub Pages will publish `index.html` and the `assets/` folder without a build step.
+
 ## Controls
 
 - **Open invitation:** reveal panels 2 | 5.
