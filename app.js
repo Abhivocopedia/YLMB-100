@@ -36,13 +36,13 @@
   const stages = [
     {
       label: 'THE INVITATION · CLOSED',
-      copy: 'Closed · Front cover 1 / Back cover 6',
+      copy: 'Front cover · Panel 1',
       action: 'Open invitation →',
       hint: '↗ Tap or swipe to open'
     },
     {
       label: 'THE FIRST FOLD · HALF OPEN',
-      copy: 'Half open · Panels 2 | 5',
+      copy: 'First fold · Panels 2 | 5',
       action: 'Unfold completely →',
       hint: '↗ Open the centre flap'
     },
