@@ -314,15 +314,33 @@
     if (!loaded || busy || !showBack) return;
     busy = true;
 
-    // Reopen directly to the front cover (panel 1).
+    // Put panel 1 on the reverse of the visible panel-6 leaf before it starts moving.
+    const returnFace1 = $('returnFace1');
+    const panel1Image = $('face1');
+    returnFace1.src = panel1Image.currentSrc || panel1Image.src;
+    try {
+      await returnFace1.decode();
+    } catch (error) {
+      console.warn('Panel 1 return-face preload failed:', error);
+    }
+
+    // Keep panel 6 visible, then turn that same leaf from right to left.
+    // Panel 1 is its reverse face, so it appears naturally as the page finishes turning.
     sheet.classList.remove('closing-back', 'closing-back-prepare');
+    sheet.classList.add('return-turning');
+    if (isPhone()) phoneZoomPanel(0);
+    void sheet.offsetWidth;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await wait(FOLD_MS);
+
+    // Settle into the normal front-cover layout after the physical page turn.
+    sheet.classList.remove('return-turning');
     showBack = false;
     state = 0;
     phoneStep = 0;
-    if (isPhone()) phoneZoomPanel(0);
     update();
 
-    await wait(FOLD_MS);
+    await wait(220);
     busy = false;
     update();
   }
