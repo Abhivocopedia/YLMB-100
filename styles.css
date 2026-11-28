@@ -281,7 +281,7 @@ body{
   grid-template-rows:repeat(3,minmax(0,1fr));
   color:#32123f;
   font-family:"Karnata GTN",cursive;
-  font-size:clamp(10px,calc(var(--paper-width)*.04),18px);
+  font-size:clamp(11px,calc(var(--paper-width)*.04 + 1px),19px);
   font-weight:600;
   line-height:1.05;
   text-align:center;
