@@ -231,7 +231,9 @@ body{
 /* Keep the turned panel-6 leaf as panel 1 after the return flip.
    It remains in the same place, so there is no second slide or old cover animation. */
 .sheet.returned-front{
-  left:0!important;
+  /* The turned leaf rotates to the left of its hinge; shift the sheet one panel
+     right so the reverse face lands exactly in the viewer's single-panel window. */
+  left:var(--paper-width)!important;
   transition:none!important;
 }
 .sheet.returned-front .back-view{
