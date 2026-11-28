@@ -6,10 +6,10 @@ A responsive static-site recreation of the supplied two-sided A4 landscape invit
 
 The supplied PDF is two pages in A4 landscape (297 × 210 mm). Each side is divided into three equal vertical panels, each 99 × 210 mm:
 
-- Outside (PDF page 1): **1 | 5 | 6** from left to right.
-- Inside (PDF page 2): **2 | 3 | 4** from left to right.
+- Outside (PDF page 1): **6 | 5 | 1** from left to right. Panel **1**, at the right edge, is the front cover; panel **6**, at the left edge, is the back cover.
+- Inside (PDF page 2): **2 | 3 | 4** from left to right. Panel **2** is the reverse of front cover **1**.
 
-The six panel faces are bundled as optimized WebP images in `assets/`, so the invitation opens immediately without requiring the PDF at runtime.
+`Invitation.pdf` is the artwork source. PDF.js renders each complete PDF side as one continuous image, and the fold faces reveal aligned regions of that image. The fold joints do not add borders or gaps.
 
 ## Interactive fold sequence
 
@@ -21,9 +21,9 @@ This is a physical trifold sequence, not a conventional sequential page-turn boo
 
 ## Replace the artwork
 
-The app also supports loading a two-page PDF from the on-screen **Choose Invitation PDF** control. The browser uses PDF.js to render both pages and crops each side into three equal vertical panels. The PDF is processed locally in the browser; there is no upload endpoint or server-side processing.
+The app loads `Invitation.pdf` from the repository root automatically. A replacement two-page PDF can also be selected with the **Choose Invitation PDF** control. PDF.js renders the complete pages locally in the browser; there is no upload endpoint or server-side processing.
 
-Expected PDF order: outside **1 | 5 | 6** on page 1, inside **2 | 3 | 4** on page 2.
+Expected PDF order: outside **6 | 5 | 1** on page 1, inside **2 | 3 | 4** on page 2.
 
 ## Run locally
 
@@ -48,4 +48,4 @@ The repository is a plain static site. To publish it, open **Settings → Pages*
 - Keyboard: left arrow back, right arrow or Enter forward, R reset.
 - Optional synthesized fold sound can be enabled at the top right.
 
-No framework, build step, or third-party flipbook library is required. PDF.js is loaded from cdnjs only for replacing the brochure PDF.
+No framework, build step, or third-party flipbook library is required. PDF.js is loaded from cdnjs to render the source invitation PDF.
