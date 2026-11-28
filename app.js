@@ -333,14 +333,17 @@
     await new Promise(resolve => requestAnimationFrame(resolve));
     await wait(FOLD_MS);
 
-    // Settle into the normal front-cover layout after the physical page turn.
+    // Transfer the matching panel-1 artwork to the normal front-cover layer
+    // in one paint. This prevents a second, unwanted reverse flip after panel 6.
+    sheet.classList.add('finish-return');
     sheet.classList.remove('return-turning');
     showBack = false;
     state = 0;
     phoneStep = 0;
     update();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    sheet.classList.remove('finish-return');
 
-    await wait(220);
     busy = false;
     update();
   }
