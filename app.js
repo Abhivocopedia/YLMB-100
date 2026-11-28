@@ -38,8 +38,13 @@
 
   // The stepped zoom sequence is for touch-first phone-sized devices only.
   // A narrow desktop browser must continue using the simple desktop fold sequence.
-  const isPhone = () =>
-    window.matchMedia('(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 560px)').matches;
+  // Only real mobile phones use the multi-step zoom tour.
+  // Do not classify touch-enabled laptops, desktops, or narrow browser windows as phones.
+  const isPhone = () => {
+    const mobileUA = navigator.userAgentData?.mobile === true ||
+      /iPhone|iPod|Android.*Mobile|Windows Phone|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    return mobileUA;
+  };
 
   const reducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
