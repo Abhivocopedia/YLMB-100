@@ -34,160 +34,151 @@
 #pdfPicker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.loader-footnote{margin-bottom:0!important;font-size:10px!important;color:#b995c2!important}.loader-footnote code{color:#efdbf4}
 
 
-/* Turn the closed card over in 3D to inspect its reverse face. */
-.window{transform-style:preserve-3d;transition:width var(--turn),transform var(--turn)}
-.window.show-back{transform:rotateY(180deg)}
-.back-view{transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-
-/* Shared transform variables let the card turn over and let phones zoom without
-   replacing the CSS 3D fold animation. Desktop keeps scale 1 and shift 0. */
+/* Physical trifold layout: keep every printed face edge-to-edge. */
+.leaf-face,.base-panel,.back-view{
+  position:absolute;
+  top:0;
+  width:var(--panel-w);
+  height:var(--panel-h);
+  overflow:hidden;
+  margin:0;
+  padding:0;
+  border:0!important;
+  outline:0;
+  box-shadow:none!important;
+  background:transparent!important;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.leaf-face img,.base-panel img,.back-view img{
+  position:absolute;
+  top:0;
+  right:auto!important;
+  bottom:auto!important;
+  display:block;
+  max-width:none;
+  height:100%;
+  object-fit:fill;
+  pointer-events:none;
+}
 .window{
+  transform-style:preserve-3d;
   transform-origin:center center;
-  transform:
-    translateX(var(--mobile-shift,0px))
-    scale(var(--mobile-scale,1))
-    rotateY(var(--card-turn,0deg));
+  transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1));
   transition:
     width var(--turn) cubic-bezier(.2,.72,.16,1),
     transform var(--turn) cubic-bezier(.2,.72,.16,1);
 }
-.window.show-back{--card-turn:180deg;transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1)) rotateY(180deg)}
-.window:not(.show-back){--card-turn:0deg;transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1)) rotateY(0deg)}
+.window.show-back{
+  transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1));
+}
+.sheet{
+  left:calc(-1*var(--panel-w));
+  width:calc(var(--panel-w)*3);
+  height:var(--panel-h);
+  transform-style:preserve-3d;
+}
+.sheet[data-state="0"]{left:calc(-1*var(--panel-w))}
+.sheet[data-state="1"],.sheet[data-state="2"]{left:0}
+.window[data-state="0"]{width:var(--panel-w)}
+.window[data-state="1"]{width:calc(var(--panel-w)*2)}
+.window[data-state="2"]{width:calc(var(--panel-w)*3)}
 
-/* Phone: invitation only. No title bar, labels, pagination or website controls. */
-@media (max-width:760px),(max-height:560px) and (pointer:coarse){
-  :root{
-    --panel-w:min(84vw,calc((100svh - 48px)/2.121212));
-    --panel-h:calc(var(--panel-w)*2.121212);
-  }
-  html,body{width:100%;height:100%;overflow:hidden}
-  .experience{
-    width:100%;
-    height:100vh;
-    height:100dvh;
-    min-height:0;
-    padding:0;
-    justify-content:center;
-    overflow:hidden;
-    background:radial-gradient(ellipse at 50% 48%,#45124f 0%,#27072f 70%,#16051e 100%);
-  }
-  .experience:before{display:none}
-  .ambient{display:none}
-  .topbar,.stage-label,.gesture-hint,.controls,.keyboard-note{display:none!important}
-  .viewer{
-    position:relative;
-    flex:none;
-    width:100%;
-    height:100%;
-    min-height:0;
-    margin:0;
-    padding:0;
-    justify-content:center;
-    align-items:center;
-    overflow:visible;
-    perspective:1800px;
-  }
-  .window{
-    width:var(--panel-w);
-    height:var(--panel-h);
-    max-width:none;
-    max-height:none;
-    margin:0;
-    overflow:hidden;
-    transform-origin:center center;
-    filter:drop-shadow(0 22px 24px #09010db8);
-    touch-action:pan-y;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .sheet{height:var(--panel-h)}
-  .leaf-face,.base-panel,.back-view{width:var(--panel-w);height:var(--panel-h)}
-  .cover-leaf,.middle-flap{width:var(--panel-w);height:var(--panel-h)}
-  .base-panel.panel-4{left:calc(var(--panel-w)*2)}
-  .window[data-state="0"]{width:var(--panel-w)}
-  .window[data-state="1"]{width:calc(var(--panel-w)*2)}
-  .window[data-state="2"]{width:calc(var(--panel-w)*3)}
-  .loader-panel{padding:18px}
-}
-@media (prefers-reduced-motion:reduce){
-  .window{transition-duration:.01ms!important}
-}
-
-
-/* Fold fixes: keep the original PDF artwork continuous and remove added panel frames. */
-.leaf-face,.base-panel,.back-view{
-  border:0!important;
-  box-shadow:none!important;
-  background:transparent!important;
-}
-.leaf-face img,.base-panel img,.back-view img{
-  max-width:none;
-  object-fit:fill;
-}
-.sheet[data-state="2"] .middle-flap{
-  transform:rotateY(-180deg);
-}
-
-/* Phone camera: the sheet keeps its true three-panel geometry while the view zooms. */
-@media (max-width:760px),(max-height:560px) and (pointer:coarse){
-  .window{
-    width:var(--panel-w)!important;
-    height:var(--panel-h);
-    overflow:visible;
-    transform-origin:center center;
-  }
-  .window[data-state="0"],.window[data-state="1"],.window[data-state="2"]{
-    width:var(--panel-w)!important;
-  }
-  .sheet{
-    width:calc(var(--panel-w)*3);
-    height:var(--panel-h);
-    overflow:visible;
-  }
-  .viewer{overflow:visible}
-}
-@media (prefers-reduced-motion:reduce){
-  .window,.sheet,.cover-leaf,.middle-flap{transition-duration:.01ms!important}
-}
-
-
-/* Exact three-fold geometry for the supplied PDF:
-   state 0: only 1; state 1: 2 | 5; state 2: 2 | 3 | 4. */
-.leaf-face,.base-panel,.back-view{
-  border:0!important;
-  box-shadow:none!important;
-  background:transparent!important;
-}
+/* Cover leaf: panel 1 outside, panel 2 on its reverse. */
 .cover-leaf{
+  position:absolute;
+  top:0;
   left:var(--panel-w);
-  transition:left var(--turn) cubic-bezier(.2,.72,.16,1),transform var(--turn) cubic-bezier(.2,.72,.16,1);
+  width:var(--panel-w);
+  height:var(--panel-h);
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform var(--turn) cubic-bezier(.2,.72,.16,1);
+  z-index:8;
 }
+.cover-leaf .front{transform:rotateY(0deg)}
+.cover-leaf .back{transform:rotateY(180deg)}
+.sheet[data-state="0"] .cover-leaf{left:var(--panel-w);transform:rotateY(0deg)}
+.sheet[data-state="1"] .cover-leaf,
+.sheet[data-state="2"] .cover-leaf{left:0;transform:rotateY(-180deg)}
+
+/* Centre flap: panel 5 outside, panel 4 on its reverse.
+   Its hinge stays at x=2 panels; do NOT move its left edge to x=2 panels.
+   Rotating around the right hinge naturally carries it into the right-hand slot. */
 .middle-flap{
+  position:absolute;
+  top:0;
   left:var(--panel-w);
+  width:var(--panel-w);
+  height:var(--panel-h);
   transform-origin:right center;
-  transition:left var(--turn) cubic-bezier(.2,.72,.16,1),transform var(--turn) cubic-bezier(.2,.72,.16,1);
+  transform-style:preserve-3d;
+  transition:transform var(--turn) cubic-bezier(.2,.72,.16,1);
+  z-index:6;
 }
+.middle-flap .front{transform:rotateY(0deg)}
+.middle-flap .back{transform:rotateY(180deg)}
+.sheet[data-state="0"] .middle-flap,
+.sheet[data-state="1"] .middle-flap{left:var(--panel-w);transform:rotateY(0deg)}
+.sheet[data-state="2"] .middle-flap{left:var(--panel-w);transform:rotateY(-180deg)}
+
+/* Panel 3 is the fixed middle of the inside spread, revealed by opening panel 5. */
 .base-panel.panel-3{
   left:var(--panel-w);
+  width:var(--panel-w);
+  height:var(--panel-h);
   z-index:2;
   opacity:0;
   transition:opacity var(--turn) ease;
 }
-.sheet[data-state="0"] .cover-leaf{left:var(--panel-w);transform:rotateY(0)}
-.sheet[data-state="1"] .cover-leaf,
-.sheet[data-state="2"] .cover-leaf{left:0;transform:rotateY(-180deg)}
-.sheet[data-state="0"] .middle-flap,
-.sheet[data-state="1"] .middle-flap{left:var(--panel-w);transform:rotateY(0)}
-.sheet[data-state="2"] .middle-flap{left:calc(var(--panel-w)*2);transform:rotateY(-180deg)}
 .sheet[data-state="2"] .base-panel.panel-3{opacity:1}
-.sheet.show-back .cover-leaf{pointer-events:none}
-.sheet.show-back .back-view{opacity:1;pointer-events:none}
 
-/* Keep true panel proportions on phones; the window camera zooms between folds. */
+/* Panel 6 is the middle panel of PDF page 1. It turns over as its own reverse
+   face, rather than rotating the whole viewport and mirroring panel 1. */
+.back-view{
+  left:var(--panel-w);
+  z-index:20;
+  opacity:0;
+  transform:rotateY(0deg);
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform var(--turn) cubic-bezier(.2,.72,.16,1),opacity .18s ease;
+  backface-visibility:visible!important;
+  -webkit-backface-visibility:visible!important;
+}
+.back-view img{
+  left:-100%!important;
+  width:300%!important;
+  height:100%!important;
+  transform:rotateY(180deg);
+  transform-origin:center center;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.sheet.show-back .cover-leaf{opacity:0;pointer-events:none}
+.sheet.show-back .back-view{
+  opacity:1;
+  transform:rotateY(180deg);
+  pointer-events:none;
+}
+
+/* Phone: keep the real paper dimensions; only the viewing camera zooms. */
 @media (max-width:760px),(max-height:560px) and (pointer:coarse){
-  .window{overflow:visible!important}
-  .sheet{overflow:visible}
-  .cover-leaf,.middle-flap{width:var(--panel-w);height:var(--panel-h)}
-  .base-panel.panel-3{width:var(--panel-w);height:var(--panel-h)}
-  .window[data-state="0"],.window[data-state="1"],.window[data-state="2"]{width:var(--panel-w)!important}
+  .window{
+    width:var(--panel-w)!important;
+    height:var(--panel-h);
+    overflow:visible!important;
+  }
+  .window[data-state="0"],.window[data-state="1"],.window[data-state="2"]{
+    width:var(--panel-w)!important;
+  }
+  .sheet{width:calc(var(--panel-w)*3);height:var(--panel-h);overflow:visible}
+  .cover-leaf,.middle-flap,.base-panel.panel-3,.back-view{
+    width:var(--panel-w);
+    height:var(--panel-h);
+  }
   .viewer{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){
+  .window,.sheet,.cover-leaf,.middle-flap,.back-view{transition-duration:.01ms!important}
 }
