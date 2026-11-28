@@ -204,8 +204,6 @@
     if (!loaded || busy) return;
 
     busy = true;
-    const panel = panelSize();
-
     try {
       if (phoneStep === 0) {
         // Open panel 1 to the 2 | 5 spread, then automatically zoom into panel 2.
@@ -262,12 +260,55 @@
     }
   }
 
+  async function retreatPhone() {
+    if (!loaded || busy || showBack || phoneStep === 0) return;
+
+    busy = true;
+    try {
+      if (phoneStep === 1) {
+        // Return from panel 2 to the front cover.
+        state = 0;
+        update();
+        phoneZoomPanel(0);
+        await wait(FOLD_MS);
+        phoneStep = 0;
+      } else if (phoneStep === 2) {
+        // Return from panel 3 to panel 2 by folding the right flap closed.
+        phoneShowSpread(3);
+        await wait(FOLD_MS);
+        state = 1;
+        update();
+        await wait(FOLD_MS);
+        phoneZoomPanel(0);
+        await wait(FOLD_MS);
+        phoneStep = 1;
+      } else if (phoneStep === 3) {
+        // Move from panel 4 back to the centre panel 3.
+        phoneZoomPanel(1);
+        await wait(FOLD_MS);
+        phoneStep = 2;
+      } else if (phoneStep === 4) {
+        // Reopen panel 4 and return the camera to it.
+        phoneShowSpread(3);
+        state = 2;
+        update();
+        await wait(FOLD_MS);
+        phoneZoomPanel(2);
+        await wait(FOLD_MS);
+        phoneStep = 3;
+      }
+    } finally {
+      busy = false;
+      update();
+    }
+  }
+
   async function turnBackToFront() {
     if (!loaded || busy || !showBack) return;
     busy = true;
 
     // Reopen directly to the front cover (panel 1).
-    sheet.classList.remove('closing-back');
+    sheet.classList.remove('closing-back', 'closing-back-prepare');
     showBack = false;
     state = 0;
     phoneStep = 0;
@@ -305,6 +346,8 @@
 
     if (showBack) {
       void turnBackToFront();
+    } else if (isPhone()) {
+      void retreatPhone();
     } else {
       setStage(state - 1);
     }
