@@ -18,7 +18,6 @@
   const loaderProgress = $('loaderProgress');
 
   const FOLD_MS = 1050;
-  const FOCUS_MS = 500;
   const PANEL_IDS = ['face1', 'face2', 'face3', 'face4', 'face5', 'face6'];
 
   let state = 0;
@@ -114,6 +113,7 @@
     if (!loaded || busy || target < 0 || target > 2 || target === state) return;
 
     const panel = panelSize();
+    // Fit the complete visible spread: two panels in stage 1, three in stage 2.
     const panelCount = target + 1;
     const scale = scaleToFit(panelCount);
     const shift = -panel.width * scale * (panelCount - 1) / 2;
@@ -124,11 +124,9 @@
     state = target;
     update();
 
+    // Keep this fitted spread in place. Do not jump back to a single panel
+    // after the turn; that was hiding panel 4 and making the invitation drift.
     await wait(FOLD_MS);
-
-    // Focus the next leaf: panel 5 after the first fold, panel 3 when fully open.
-    setMobileView(1, target === 0 ? 0 : -panel.width);
-    await wait(FOCUS_MS);
 
     busy = false;
     update();
@@ -146,25 +144,23 @@
     const panel = panelSize();
     busy = true;
 
-    // Pull back to the whole inside spread before the two physical folds close.
+    // Fold 2: 2 | 3 | 4 -> 2 | 5. Reframe to fit the two-panel spread.
     if (phone) {
-      const scale = scaleToFit(3);
-      setMobileView(scale, -panel.width * scale);
+      const scale = scaleToFit(2);
+      setMobileView(scale, -panel.width * scale / 2);
     }
-
-    // Fold two: 2 | 3 | 4 -> 2 | 5.
     state = 1;
     update();
     await wait(FOLD_MS);
 
-    // Fold one: 2 | 5 -> 1.
+    // Fold 1: 2 | 5 -> 1. The zoom-in happens with the physical fold,
+    // not as a separate camera jump after it.
     if (phone) setMobileView(1, 0);
     state = 0;
     update();
     await wait(FOLD_MS);
 
-    // Turn the closed sheet over. The reverse face is the centre crop, panel 6.
-    if (phone) setMobileView(1, 0);
+    // Turn the closed sheet over to show only panel 6.
     showBack = true;
     update();
     await wait(FOLD_MS);
@@ -206,12 +202,12 @@
       throw new Error(`Expected a two-page A4 landscape PDF; received ${pdf.numPages} page(s).`);
     }
 
-    // PDF page 1 is outside: left-to-right 5 | 6 | 1.
-    // PDF page 2 is inside: left-to-right 2 | 3 | 4.
+    // Page 1 outside: 5 | 6 | 1. Page 2 inside: 2 | 3 | 4.
     const sides = [
       { pageNumber: 1, ids: ['face5', 'face6', 'face1'] },
       { pageNumber: 2, ids: ['face2', 'face3', 'face4'] }
     ];
+    const stagedImages = [];
 
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex++) {
       const side = sides[sideIndex];
@@ -239,13 +235,12 @@
         crop.height = canvas.height;
         cropContext.drawImage(canvas, x0, 0, x1 - x0, canvas.height, 0, 0, x1 - x0, canvas.height);
 
-        const image = $(side.ids[panelIndex]);
-        image.style.left = '0';
-        image.style.width = '100%';
-        image.style.height = '100%';
-        image.src = crop.toDataURL('image/webp', 0.94);
-        await image.decode();
+        const source = crop.toDataURL('image/webp', 0.94);
+        const preload = new Image();
+        preload.src = source;
+        await preload.decode();
 
+        stagedImages.push({ id: side.ids[panelIndex], source });
         crop.width = 0;
         crop.height = 0;
       }
@@ -253,8 +248,15 @@
       page.cleanup();
       canvas.width = 0;
       canvas.height = 0;
-      if (!loaded) setLoader('Preparing invitation', `Rendering side ${sideIndex + 1} of 2…`, sideIndex === 0 ? 48 : 94);
     }
+
+    // Swap artwork together in one paint. No half-updated panels while turning.
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    for (const item of stagedImages) {
+      const image = $(item.id);
+      image.src = item.source;
+    }
+    await Promise.all(stagedImages.map(item => $(item.id).decode()));
   }
 
   async function useBundledPanels() {
@@ -308,11 +310,15 @@
       const pdf = await pdfjsLib.getDocument({ data }).promise;
       await renderPanelSet(pdf);
 
+      // Keep the current fold and camera position if the visitor has already
+      // started interacting while the original PDF was being rendered.
+      const firstPaint = !loaded;
       loaded = true;
-      state = 0;
-      showBack = false;
-      busy = false;
-      setMobileView(1, 0);
+      if (firstPaint) {
+        state = 0;
+        showBack = false;
+        setMobileView(1, 0);
+      }
       hideLoader();
       update();
     } catch (error) {
