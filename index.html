@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -21,23 +22,23 @@
       <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false"><span class="sound-icon">♪</span><span>Sound off</span></button>
     </header>
     <section class="viewer" aria-label="Interactive trifold invitation">
-      <div class="stage-label" id="stageLabel">THE INVITATION · CLOSED</div>
-      <div class="window" id="window">
+      <div class="stage-label" id="stageLabel">PREPARING YOUR INVITATION</div>
+      <div class="window" id="window" aria-label="Trifold invitation">
         <div class="sheet" id="sheet">
           <div class="cover-leaf" id="coverLeaf">
-            <div class="leaf-face front"><img src="assets/panel-1.webp" alt="Front cover · panel 1"></div>
-            <div class="leaf-face back"><img src="assets/panel-2.webp" alt="Inside left · panel 2"></div>
+            <div class="leaf-face front"><img id="face1" alt="Front cover · panel 1"></div>
+            <div class="leaf-face back"><img id="face2" alt="Inside left · panel 2"></div>
           </div>
-          <div class="back-view" id="backView"><img src="assets/panel-6.webp" alt="Back cover · panel 6"></div>
-          <div class="base-panel panel-3"><img src="assets/panel-3.webp" alt="Inside middle · panel 3"></div>
-          <div class="base-panel panel-4"><img src="assets/panel-4.webp" alt="Inside right · panel 4"></div>
+          <div class="back-view" id="backView"><img id="face6" alt="Back cover · panel 6"></div>
+          <div class="base-panel panel-3"><img id="face3" alt="Inside middle · panel 3"></div>
+          <div class="base-panel panel-4"><img id="face4" alt="Inside right · panel 4"></div>
           <div class="middle-flap" id="middleFlap">
-            <div class="leaf-face front"><img src="assets/panel-5.webp" alt="Outside centre flap · panel 5"></div>
+            <div class="leaf-face front"><img id="face5" alt="Outside centre flap · panel 5"></div>
             <div class="leaf-face back blank-reverse" aria-hidden="true"></div>
           </div>
         </div>
       </div>
-      <div class="gesture-hint" id="gestureHint"><span>↗</span> Tap to open the invitation</div>
+      <div class="gesture-hint" id="gestureHint"><span>◌</span> Loading the six invitation panels…</div>
     </section>
     <footer class="controls">
       <button class="nav-button" id="backButton" type="button" disabled>← Back</button>
@@ -48,11 +49,22 @@
       </div>
       <div class="step-copy" id="stepCopy">Closed · Front cover 1 / Back cover 6</div>
       <div class="button-group">
-        <button class="nav-button secondary" id="turnOverButton" type="button">Turn over ↻</button>
-        <button class="nav-button primary" id="nextButton" type="button">Open invitation →</button>
+        <button class="nav-button secondary" id="turnOverButton" type="button" disabled>Turn over ↻</button>
+        <button class="nav-button primary" id="nextButton" type="button" disabled>Open invitation →</button>
       </div>
     </footer>
     <div class="keyboard-note">← → navigate · R close · Turn over to see the back cover</div>
+    <section class="loader-panel" id="loaderPanel" aria-live="polite">
+      <div class="loader-card">
+        <div class="loader-symbol">✦</div>
+        <h1 id="loaderTitle">Preparing your invitation</h1>
+        <p id="loaderMessage">Loading the two-page A4 PDF and separating its six panels.</p>
+        <div class="loader-track"><span id="loaderProgress"></span></div>
+        <label class="upload-button" for="pdfPicker">Choose Invitation PDF</label>
+        <input id="pdfPicker" type="file" accept="application/pdf,.pdf">
+        <p class="loader-footnote">For automatic loading, place <code>Invitation.pdf</code> beside <code>index.html</code>.</p>
+      </div>
+    </section>
   </main>
 </body>
 </html>
