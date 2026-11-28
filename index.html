@@ -8,14 +8,13 @@
   <title>YLMB-100 | Interactive Trifold Invitation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="Invitation.pdf" as="fetch" type="application/pdf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <main class="experience" id="experience">
-    <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
     <header class="topbar">
       <div class="brand"><span class="brand-mark">✦</span><span>YLMB <b>100</b></span></div>
       <div class="top-caption">A traditional invitation · An interactive experience</div>
@@ -26,19 +25,19 @@
       <div class="window" id="window" aria-label="Trifold invitation">
         <div class="sheet" id="sheet">
           <div class="cover-leaf" id="coverLeaf">
-            <div class="leaf-face front"><img id="face1" src="assets/panel-1.webp" alt="Front cover · panel 1"></div>
-            <div class="leaf-face back"><img id="face2" src="assets/panel-2.webp" alt="Inside left · panel 2"></div>
+            <div class="leaf-face front"><img id="face1" alt="Front cover · panel 1"></div>
+            <div class="leaf-face back"><img id="face2" alt="Inside left · panel 2"></div>
           </div>
-          <div class="back-view" id="backView"><img id="face6" src="assets/panel-6.webp" alt="Back cover · panel 6"></div>
-          <div class="base-panel panel-3"><img id="face3" src="assets/panel-3.webp" alt="Inside middle · panel 3"></div>
-          <div class="base-panel panel-4"><img id="face4" src="assets/panel-4.webp" alt="Inside right · panel 4"></div>
+          <div class="back-view" id="backView"><img id="face6" alt="Back cover · panel 6"></div>
+          <div class="base-panel panel-3"><img id="face3" alt="Inside middle · panel 3"></div>
+          <div class="base-panel panel-4"><img id="face4" alt="Inside right · panel 4"></div>
           <div class="middle-flap" id="middleFlap">
-            <div class="leaf-face front"><img id="face5" src="assets/panel-5.webp" alt="Outside centre flap · panel 5"></div>
+            <div class="leaf-face front"><img id="face5" alt="Outside centre flap · panel 5"></div>
             <div class="leaf-face back blank-reverse" aria-hidden="true"></div>
           </div>
         </div>
       </div>
-      <div class="gesture-hint" id="gestureHint"><span>◌</span> Loading the six invitation panels…</div>
+      <div class="gesture-hint" id="gestureHint"><span>◌</span> Loading invitation…</div>
     </section>
     <footer class="controls">
       <button class="nav-button" id="backButton" type="button" disabled>← Back</button>
@@ -58,11 +57,11 @@
       <div class="loader-card">
         <div class="loader-symbol">✦</div>
         <h1 id="loaderTitle">Preparing your invitation</h1>
-        <p id="loaderMessage">Loading the two-page A4 PDF and separating its six panels.</p>
+        <p id="loaderMessage">Opening the original two-page A4 invitation PDF.</p>
         <div class="loader-track"><span id="loaderProgress"></span></div>
         <label class="upload-button" for="pdfPicker">Choose Invitation PDF</label>
         <input id="pdfPicker" type="file" accept="application/pdf,.pdf">
-        <p class="loader-footnote">For automatic loading, place <code>Invitation.pdf</code> beside <code>index.html</code>.</p>
+        <p class="loader-footnote">The PDF is rendered locally in your browser. It is not uploaded to a server.</p>
       </div>
     </section>
   </main>
