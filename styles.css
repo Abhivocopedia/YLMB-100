@@ -32,3 +32,5 @@
 .loader-symbol{font-size:26px;color:#e9c7f2}.loader-card h1{margin:12px 0 8px;font:600 23px 'Playfair Display',serif;color:#fff4ff}.loader-card p{font-size:12px;line-height:1.7;color:#dfc4e6}.loader-track{height:3px;margin:18px 0 20px;border-radius:10px;background:#ffffff20;overflow:hidden}.loader-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b868c5,#f0d4f7);transition:width .35s}
 .upload-button{display:inline-flex;justify-content:center;align-items:center;padding:12px 20px;border:1px solid #e5b8ed;border-radius:28px;background:linear-gradient(110deg,#a956b2,#6e287d);color:#fff;font:600 12px 'DM Sans';cursor:pointer;box-shadow:0 6px 18px #17051c55}
 #pdfPicker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.loader-footnote{margin-bottom:0!important;font-size:10px!important;color:#b995c2!important}.loader-footnote code{color:#efdbf4}
+
+.sheet[data-state="2"] .middle-flap .back{opacity:0;background:transparent;border:0;box-shadow:none}
