@@ -62,6 +62,11 @@
   }
   picker.addEventListener('change',()=>{const file=picker.files&&picker.files[0];if(file)loadPdf(file);});
   async function autoLoad(){
+    const panelImages=['face1','face2','face3','face4','face5','face6'].map(id=>$(id));
+    try{
+      await Promise.all(panelImages.map(img=>img.decode()));
+      loaded=true;hideLoader();state=0;showBack=false;update();return;
+    }catch(_){ /* No bundled panel images: try the original PDF next. */ }
     if(!window.pdfjsLib){setLoader('PDF engine unavailable','Could not load PDF.js from the CDN. Check your internet connection and refresh.');return;}
     try{
       const response=await fetch('Invitation.pdf',{cache:'no-store'});
