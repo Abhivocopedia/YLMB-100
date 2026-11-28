@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="Invitation.pdf" as="fetch" type="application/pdf" crossorigin>
+  <link rel="preload" href="assets/fonts/KarnataGTN-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script defer src="app.js"></script>
@@ -25,7 +26,14 @@
       <div class="window" id="window" aria-label="Trifold invitation">
         <div class="sheet" id="sheet">
           <div class="cover-leaf" id="coverLeaf">
-            <div class="leaf-face front"><img id="face1" alt="Front cover · panel 1"></div>
+            <div class="leaf-face front">
+              <img id="face1" alt="Front cover · panel 1">
+              <div class="cover-guest-details" aria-label="Visitor details">
+                <span id="guestNameLine"></span>
+                <span id="guestAddressLine1"></span>
+                <span id="guestAddressLine2"></span>
+              </div>
+            </div>
             <div class="leaf-face back"><img id="face2" alt="Inside left · panel 2"></div>
           </div>
           <div class="back-view" id="backView">
@@ -41,6 +49,43 @@
         </div>
       </div>
       <div class="gesture-hint" id="gestureHint"><span>◌</span> Loading invitation…</div>
+    </section>
+    <section class="guest-modal" id="guestModal" role="dialog" aria-modal="true"
+      aria-labelledby="guestModalTitle" aria-describedby="guestModalDescription" hidden aria-hidden="true">
+      <div class="guest-modal-card">
+        <button class="guest-close-button" id="guestCloseButton" type="button" aria-label="Close personalisation">×</button>
+        <p class="guest-eyebrow">A PERSONAL INVITATION · ವೈಯಕ್ತಿಕ ಆಮಂತ್ರಣ</p>
+        <h1 id="guestModalTitle">Make this invitation yours</h1>
+        <p class="guest-modal-description" id="guestModalDescription">Add your name and address. They will appear on the three handwritten lines on the front cover.</p>
+
+        <form id="guestDetailsForm" autocomplete="on">
+          <label class="guest-field">
+            <span>Name <b>ಹೆಸರು</b></span>
+            <input id="guestNameInput" name="name" type="text" maxlength="42"
+              placeholder="Enter your name · ನಿಮ್ಮ ಹೆಸರು" autocomplete="name">
+          </label>
+          <label class="guest-field">
+            <span>Address line 1 <b>ವಿಳಾಸ ಸಾಲು 1</b></span>
+            <input id="guestAddressInput1" name="address-line1" type="text" maxlength="54"
+              placeholder="House / street · ಮನೆ / ರಸ್ತೆ" autocomplete="address-line1">
+          </label>
+          <label class="guest-field">
+            <span>Address line 2 <b>ವಿಳಾಸ ಸಾಲು 2</b></span>
+            <input id="guestAddressInput2" name="address-line2" type="text" maxlength="54"
+              placeholder="Area / city · ಪ್ರದೇಶ / ಊರು" autocomplete="address-line2">
+          </label>
+
+          <div class="guest-navigation-rule" aria-label="Navigation instructions">
+            <span>← Left side <strong>Back</strong></span>
+            <span>Right side <strong>Next</strong> →</span>
+          </div>
+          <button class="guest-open-button" type="submit">Open Invitation <span>ಆಮಂತ್ರಣ ತೆರೆಯಿರಿ</span></button>
+        </form>
+
+        <p class="guest-privacy-note">Your details stay in this browser session and are not uploaded.</p>
+        <p class="guest-autoclose-note" id="guestAutocloseNote">This window closes in 5 seconds if untouched.</p>
+        <div class="guest-countdown-track" aria-hidden="true"><span></span></div>
+      </div>
     </section>
     <footer class="controls">
       <button class="nav-button" id="backButton" type="button" disabled>← Back</button>

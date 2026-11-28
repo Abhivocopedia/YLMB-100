@@ -17,6 +17,20 @@
   const loaderTitle = $('loaderTitle');
   const loaderMessage = $('loaderMessage');
   const loaderProgress = $('loaderProgress');
+  const guestModal = $('guestModal');
+  const guestForm = $('guestDetailsForm');
+  const guestCloseButton = $('guestCloseButton');
+  const guestAutocloseNote = $('guestAutocloseNote');
+  const guestInputs = [
+    $('guestNameInput'),
+    $('guestAddressInput1'),
+    $('guestAddressInput2')
+  ];
+  const guestOutputLines = [
+    $('guestNameLine'),
+    $('guestAddressLine1'),
+    $('guestAddressLine2')
+  ];
 
   const FOLD_MS = 1050;
   const PANEL_IDS = ['face1', 'face2', 'face3', 'face4', 'face5', 'face6'];
@@ -25,6 +39,9 @@
   let busy = false;
   let loaded = false;
   let showBack = false;
+  let guestModalTimer = null;
+  let guestModalShown = false;
+  let guestModalInteracted = false;
   // Phone-only reading sequence: front, panel 2, panel 3, panel 4, panel 5, back cover.
   let phoneStep = 0;
   let phoneView = { type: 'panel', index: 0 };
@@ -59,6 +76,41 @@
 
   function hideLoader() {
     loader.classList.add('is-hidden');
+  }
+
+  function updateGuestPreview() {
+    guestInputs.forEach((input, index) => {
+      guestOutputLines[index].textContent = input.value.trim();
+    });
+  }
+
+  function markGuestInteraction() {
+    if (!guestModalShown || guestModal.hidden || guestModalInteracted) return;
+    guestModalInteracted = true;
+    if (guestModalTimer) window.clearTimeout(guestModalTimer);
+    guestModalTimer = null;
+    guestModal.classList.add('is-engaged');
+    guestAutocloseNote.textContent = 'Take your time · ನಿಮ್ಮ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಿ';
+  }
+
+  function dismissGuestModal() {
+    if (guestModalTimer) window.clearTimeout(guestModalTimer);
+    guestModalTimer = null;
+    updateGuestPreview();
+    guestModal.hidden = true;
+    guestModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function showGuestModal() {
+    if (guestModalShown) return;
+    guestModalShown = true;
+    guestModalInteracted = false;
+    guestModal.classList.remove('is-engaged');
+    guestAutocloseNote.textContent = 'This window closes in 5 seconds if untouched.';
+    guestModal.hidden = false;
+    guestModal.setAttribute('aria-hidden', 'false');
+    updateGuestPreview();
+    guestModalTimer = window.setTimeout(dismissGuestModal, 5000);
   }
 
   function setMobileView(scale = 1, shift = 0) {
@@ -478,6 +530,7 @@
     phoneZoomPanel(0);
     hideLoader();
     update();
+    showGuestModal();
   }
 
   async function autoLoad() {
@@ -513,6 +566,7 @@
       }
       hideLoader();
       update();
+      if (firstPaint) showGuestModal();
     } catch (error) {
       console.warn('PDF render failed; retaining the bundled PDF-derived panels:', error);
       if (loaded) hideLoader();
@@ -633,6 +687,26 @@
     } else {
       phoneZoomPanel(showBack ? 0 : phoneView.index);
     }
+  });
+
+  guestModal.addEventListener('pointerdown', markGuestInteraction);
+  guestModal.addEventListener('focusin', markGuestInteraction);
+  guestModal.addEventListener('keydown', markGuestInteraction);
+  guestInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      markGuestInteraction();
+      updateGuestPreview();
+    });
+  });
+  guestForm.addEventListener('submit', event => {
+    event.preventDefault();
+    markGuestInteraction();
+    updateGuestPreview();
+    dismissGuestModal();
+  });
+  guestCloseButton.addEventListener('click', () => {
+    markGuestInteraction();
+    dismissGuestModal();
   });
 
   update();

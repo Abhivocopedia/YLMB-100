@@ -1,3 +1,10 @@
+@font-face{
+  font-family:"Karnata GTN";
+  src:url("assets/fonts/KarnataGTN-Regular.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
 :root{
   color-scheme:dark;
   --paper-width:min(30vw,440px,calc((100vh - 40px)/2.121212));
@@ -251,6 +258,211 @@ body{
 .sheet.show-back .base-panel{
   opacity:0;
   pointer-events:none;
+}
+
+/* Visitor details are printed over the three reserved lines on panel 1. */
+.cover-guest-details{
+  position:absolute;
+  z-index:4;
+  top:47.7%;
+  left:10%;
+  width:80%;
+  height:11.4%;
+  display:grid;
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  color:#32123f;
+  font-family:"Karnata GTN",cursive;
+  font-size:clamp(10px,calc(var(--paper-width)*.038),17px);
+  font-weight:400;
+  line-height:1.05;
+  text-align:center;
+  pointer-events:none;
+}
+.cover-guest-details span{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  padding:0 2px;
+}
+
+/* First-load guest personalisation. */
+.guest-modal{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:rgba(19,3,25,.78);
+  -webkit-backdrop-filter:blur(7px);
+  backdrop-filter:blur(7px);
+}
+.guest-modal[hidden]{display:none!important}
+.guest-modal-card{
+  position:relative;
+  width:min(470px,calc(100vw - 28px));
+  max-height:min(92dvh,760px);
+  overflow:auto;
+  padding:28px 28px 22px;
+  border:2px solid #9a69ad;
+  border-radius:18px;
+  background:linear-gradient(155deg,#fffdfd 0%,#f7eff9 100%);
+  color:#32123f;
+  box-shadow:0 22px 70px #10001688,0 0 0 5px #ffffff16;
+}
+.guest-close-button{
+  position:absolute;
+  top:10px;
+  right:12px;
+  width:34px;
+  height:34px;
+  border:1px solid #d3bfda;
+  border-radius:50%;
+  background:#fff;
+  color:#51275f;
+  font:26px/1 system-ui,sans-serif;
+  cursor:pointer;
+}
+.guest-eyebrow{
+  margin:0 38px 8px 0;
+  color:#80528e;
+  font:600 10px/1.5 system-ui,sans-serif;
+  letter-spacing:.12em;
+}
+.guest-modal-card h1{
+  margin:0 34px 7px 0;
+  color:#32123f;
+  font:700 clamp(21px,4.8vw,27px)/1.2 system-ui,sans-serif;
+}
+.guest-modal-description{
+  margin:0 0 19px;
+  color:#6d5a72;
+  font:13px/1.55 system-ui,sans-serif;
+}
+.guest-field{
+  display:block;
+  margin:0 0 13px;
+}
+.guest-field>span{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:6px;
+  color:#3f2448;
+  font:600 12px/1.4 system-ui,sans-serif;
+}
+.guest-field>span b{
+  color:#80618a;
+  font-weight:500;
+}
+.guest-field input{
+  display:block;
+  width:100%;
+  min-height:43px;
+  padding:10px 12px;
+  border:1px solid #d9c8df;
+  border-radius:9px;
+  outline:none;
+  background:#fff;
+  color:#2b1830;
+  font:14px/1.35 "Karnata GTN",system-ui,sans-serif;
+}
+.guest-field input::placeholder{
+  color:#a394a9;
+  opacity:1;
+}
+.guest-field input:focus{
+  border-color:#86519b;
+  box-shadow:0 0 0 3px #86519b20;
+}
+.guest-navigation-rule{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:17px 0 13px;
+}
+.guest-navigation-rule span{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:38px;
+  padding:7px 8px;
+  border:1px solid #decde4;
+  border-radius:9px;
+  background:#f5edf8;
+  color:#61466a;
+  font:12px/1.3 system-ui,sans-serif;
+}
+.guest-navigation-rule strong{
+  color:#3a1944;
+  font-weight:700;
+}
+.guest-open-button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  width:100%;
+  min-height:48px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(135deg,#542766,#32123f);
+  color:#fff;
+  box-shadow:0 8px 18px #37124730;
+  font:650 14px/1.3 system-ui,sans-serif;
+  cursor:pointer;
+}
+.guest-open-button span{
+  color:#eadcf0;
+  font:12px/1.3 "Karnata GTN",sans-serif;
+}
+.guest-privacy-note{
+  margin:13px 0 4px;
+  color:#8a7b8f;
+  text-align:center;
+  font:10px/1.5 system-ui,sans-serif;
+}
+.guest-autoclose-note{
+  margin:7px 0 8px;
+  color:#927a9b;
+  text-align:center;
+  font:10px/1.4 system-ui,sans-serif;
+}
+.guest-countdown-track{
+  height:3px;
+  overflow:hidden;
+  border-radius:99px;
+  background:#e6d8ea;
+}
+.guest-countdown-track span{
+  display:block;
+  width:100%;
+  height:100%;
+  transform-origin:left center;
+  background:#86519b;
+  animation:guest-countdown 5s linear forwards;
+}
+.guest-modal.is-engaged .guest-countdown-track span{
+  animation-play-state:paused;
+}
+@keyframes guest-countdown{
+  to{transform:scaleX(0)}
+}
+@media(max-width:480px){
+  .guest-modal{padding:12px}
+  .guest-modal-card{
+    padding:25px 18px 18px;
+    border-radius:15px;
+  }
+  .guest-field>span{font-size:11px}
+  .guest-navigation-rule span{font-size:11px}
+  .guest-modal-description{font-size:12px}
 }
 
 /* The page stays centred on desktop and expands naturally to 2 or 3 panels. */
