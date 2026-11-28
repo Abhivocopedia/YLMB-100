@@ -333,16 +333,15 @@
     await new Promise(resolve => requestAnimationFrame(resolve));
     await wait(FOLD_MS);
 
-    // Transfer the matching panel-1 artwork to the normal front-cover layer
-    // in one paint. This prevents a second, unwanted reverse flip after panel 6.
-    sheet.classList.add('finish-return');
+    // Keep the just-turned leaf as the front cover.
+    // Do not hand off to the old cover leaf: that caused a second movement
+    // and made panel 1 appear to slide/flip into the centre again.
     sheet.classList.remove('return-turning');
+    sheet.classList.add('returned-front');
     showBack = false;
     state = 0;
     phoneStep = 0;
     update();
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    sheet.classList.remove('finish-return');
 
     busy = false;
     update();
@@ -355,6 +354,9 @@
       void turnBackToFront();
       return;
     }
+
+    // First tap after returning continues from the settled panel-1 face.
+    sheet.classList.remove('returned-front');
 
     if (isPhone()) {
       void advancePhone();
@@ -582,7 +584,7 @@
       state = 0;
       phoneStep = 0;
       phoneZoomPanel(0);
-      sheet.classList.remove('closing-back', 'closing-back-prepare');
+      sheet.classList.remove('closing-back', 'closing-back-prepare', 'return-turning', 'returned-front');
       update();
     }
   });
