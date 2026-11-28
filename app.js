@@ -54,7 +54,7 @@
     }
   ];
 
-  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+  const isPhone = () => window.matchMedia('(max-width: 760px), (max-height: 560px) and (pointer: coarse)').matches;
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setLoader(title, message, progress = 0) {
