@@ -157,23 +157,25 @@
 
     const from = state;
     const widestSpread = Math.max(from, target);
+    const panel = panelSize();
+    const panelCount = widestSpread + 1;
     const zoomOut = scaleToFit(widestSpread);
+    const zoomShift = (panel.width - panel.width * panelCount * zoomOut) / 2;
 
     busy = true;
     showBack = false;
     playFoldSound();
 
-    // Zoom out to show the whole sheet while the physical flap(s) move.
-    setMobileView(zoomOut, 0);
+    // Pull back far enough to see the whole fold while the paper moves.
+    setMobileView(zoomOut, zoomShift);
     state = target;
     update();
 
     window.setTimeout(() => {
-      // After the fold, focus the flap/page involved in the next interaction:
-      // state 1 -> panel 5; state 2 -> centre panel 3; state 0 -> cover panel 1.
-      const panel = panelSize();
-      const focusShift = target === 1 ? panel.width / 2 : 0;
-      setMobileView(1, -focusShift);
+      // Focus the next leaf after the fold:
+      // stage 1 -> centre outside panel; stage 2 -> centre inside panel.
+      const focusShift = target === 0 ? 0 : -panel.width;
+      setMobileView(1, focusShift);
 
       window.setTimeout(() => {
         busy = false;
@@ -211,17 +213,19 @@
       throw new Error(`Expected the two-page invitation PDF, received ${pdf.numPages} page(s).`);
     }
 
-    // Original PDF side 1 is outside: 1 | 5 | 6.
-    // Original PDF side 2 is inside:  2 | 3 | 4.
+    // Keep each PDF side as ONE continuous image. The panel faces display
+    // offsets of that exact image, so the artwork at both fold joints lines up.
+    // Outside PDF: left=back cover, centre=fold-in flap, right=front cover.
+    // Inside PDF: left=front-cover reverse, centre=inside middle, right=inside right.
     const sides = [
-      { pageNumber: 1, ids: ['face1', 'face5', 'face6'] },
+      { pageNumber: 1, ids: ['face6', 'face5', 'face1'] },
       { pageNumber: 2, ids: ['face2', 'face3', 'face4'] }
     ];
 
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex++) {
       const side = sides[sideIndex];
       const page = await pdf.getPage(side.pageNumber);
-      const viewport = page.getViewport({ scale: 1.17 });
+      const viewport = page.getViewport({ scale: 1.5 });
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d', { alpha: false });
 
@@ -234,29 +238,24 @@
         background: '#ffffff'
       }).promise;
 
-      const third = canvas.width / 3;
-      for (let panelIndex = 0; panelIndex < 3; panelIndex++) {
-        const x0 = Math.round(panelIndex * third);
-        const x1 = Math.round((panelIndex + 1) * third);
-        const width = x1 - x0;
-        const crop = document.createElement('canvas');
-        const cropContext = crop.getContext('2d');
-
-        crop.width = width;
-        crop.height = canvas.height;
-        cropContext.drawImage(canvas, x0, 0, width, canvas.height, 0, 0, width, canvas.height);
-
+      const fullSideImage = canvas.toDataURL('image/webp', 0.94);
+      for (let panelIndex = 0; panelIndex < side.ids.length; panelIndex++) {
         const image = $(side.ids[panelIndex]);
-        image.src = crop.toDataURL('image/webp', 0.91);
+        image.style.width = '300%';
+        image.style.height = '100%';
+        image.style.left = `-${panelIndex * 100}%`;
+        image.src = fullSideImage;
         await image.decode();
-        crop.width = 0;
-        crop.height = 0;
       }
 
       page.cleanup();
       canvas.width = 0;
       canvas.height = 0;
-      setLoader('Preparing your invitation', `Rendering PDF side ${sideIndex + 1} of 2…`, sideIndex === 0 ? 48 : 92);
+      setLoader(
+        'Preparing your invitation',
+        `Rendering PDF side ${sideIndex + 1} of 2…`,
+        sideIndex === 0 ? 48 : 92
+      );
     }
   }
 
