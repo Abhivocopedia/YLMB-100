@@ -253,7 +253,7 @@
       page.cleanup();
       canvas.width = 0;
       canvas.height = 0;
-      setLoader('Preparing invitation', `Rendering side ${sideIndex + 1} of 2…`, sideIndex === 0 ? 48 : 94);
+      if (!loaded) setLoader('Preparing invitation', `Rendering side ${sideIndex + 1} of 2…`, sideIndex === 0 ? 48 : 94);
     }
   }
 
@@ -301,7 +301,7 @@
     }
 
     try {
-      setLoader('Preparing invitation', 'Opening the original invitation PDF…', 8);
+      if (!loaded) setLoader('Preparing invitation', 'Opening the original invitation PDF…', 8);
       const response = await fetch('Invitation.pdf', { cache: 'no-store' });
       if (!response.ok) throw new Error('Invitation.pdf could not be fetched.');
       const data = new Uint8Array(await response.arrayBuffer());
