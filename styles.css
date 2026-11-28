@@ -61,7 +61,8 @@ body{
   touch-action:pan-y;
 }
 .window.show-back{
-  transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1)) rotateY(180deg);
+  /* Panel 6 is revealed directly; the whole booklet does not rotate. */
+  transform:translateX(var(--mobile-shift,0px)) scale(var(--mobile-scale,1));
 }
 .sheet{
   position:absolute;
@@ -126,6 +127,9 @@ body{
 }
 .cover-leaf .front{transform:rotateY(0deg)}
 .cover-leaf .back{transform:rotateY(180deg)}
+.cover-leaf{transition:transform var(--fold-time) cubic-bezier(.2,.72,.16,1),opacity 100ms linear}
+.middle-flap{transition:transform var(--fold-time) cubic-bezier(.2,.72,.16,1),opacity 100ms linear}
+.base-panel{transition:opacity 100ms linear}
 .sheet[data-state="1"] .cover-leaf,
 .sheet[data-state="2"] .cover-leaf{
   transform:rotateY(-180deg);
@@ -164,16 +168,29 @@ body{
   left:var(--paper-width);
   z-index:12;
   opacity:0;
-  transform:rotateY(180deg);
-  /* Reveal panel 6 at the halfway point of the closed-book turnover. */
-  transition:opacity 90ms linear calc(var(--fold-time)/2);
+  transform:rotateY(-90deg);
+  transform-origin:left center;
+  transition:
+    transform var(--fold-time) cubic-bezier(.2,.72,.16,1),
+    opacity 100ms linear;
   pointer-events:none;
 }
+.sheet.show-back .back-view{
+  opacity:1;
+  transform:rotateY(0deg);
+}
+/* Panel 5 is folded back over the panel-2 side. Panel 2 does not flip
+   over panel 5; the centre outside face (panel 6) is revealed in-place. */
 .sheet.show-back .cover-leaf{
+  opacity:0;
+  transform:rotateY(-180deg);
+  pointer-events:none;
+}
+.sheet.show-back .middle-flap,
+.sheet.show-back .base-panel{
   opacity:0;
   pointer-events:none;
 }
-.sheet.show-back .back-view{opacity:1}
 
 /* The page stays centred on desktop and expands naturally to 2 or 3 panels. */
 @media(max-width:1100px) and (min-width:761px){
