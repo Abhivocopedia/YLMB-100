@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#27072f">
+  <meta name="description" content="An interactive A4 landscape trifold invitation.">
+  <title>YLMB-100 | Interactive Trifold Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="experience" id="experience">
+    <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>YLMB <b>100</b></span></div>
+      <div class="top-caption">A traditional invitation · An interactive experience</div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false"><span class="sound-icon">♪</span><span>Sound off</span></button>
+    </header>
+    <section class="viewer" aria-label="Interactive trifold invitation">
+      <div class="stage-label" id="stageLabel">THE INVITATION · CLOSED</div>
+      <div class="window" id="window">
+        <div class="sheet" id="sheet">
+          <div class="cover-leaf" id="coverLeaf">
+            <div class="leaf-face front"><img src="assets/panel-1.webp" alt="Front cover · panel 1"></div>
+            <div class="leaf-face back"><img src="assets/panel-2.webp" alt="Inside left · panel 2"></div>
+          </div>
+          <div class="back-view" id="backView"><img src="assets/panel-6.webp" alt="Back cover · panel 6"></div>
+          <div class="base-panel panel-3"><img src="assets/panel-3.webp" alt="Inside middle · panel 3"></div>
+          <div class="base-panel panel-4"><img src="assets/panel-4.webp" alt="Inside right · panel 4"></div>
+          <div class="middle-flap" id="middleFlap">
+            <div class="leaf-face front"><img src="assets/panel-5.webp" alt="Outside centre flap · panel 5"></div>
+            <div class="leaf-face back blank-reverse" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="gesture-hint" id="gestureHint"><span>↗</span> Tap to open the invitation</div>
+    </section>
+    <footer class="controls">
+      <button class="nav-button" id="backButton" type="button" disabled>← Back</button>
+      <div class="progress" aria-label="Invitation opening stages">
+        <span class="progress-dot active" data-step="0"></span><span class="progress-line"></span>
+        <span class="progress-dot" data-step="1"></span><span class="progress-line"></span>
+        <span class="progress-dot" data-step="2"></span>
+      </div>
+      <div class="step-copy" id="stepCopy">Closed · Front cover 1 / Back cover 6</div>
+      <div class="button-group">
+        <button class="nav-button secondary" id="turnOverButton" type="button">Turn over ↻</button>
+        <button class="nav-button primary" id="nextButton" type="button">Open invitation →</button>
+      </div>
+    </footer>
+    <div class="keyboard-note">← → navigate · R close · Turn over to see the back cover</div>
+  </main>
+</body>
+</html>
