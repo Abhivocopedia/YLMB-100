@@ -144,7 +144,7 @@
     const panel = panelSize();
     busy = true;
 
-    // Fold 2: 2 | 3 | 4 -> 2 | 5. Reframe to fit the two-panel spread.
+    // First fold: panel 5 returns over panel 4, revealing the 2 | 5 spread.
     if (phone) {
       const scale = scaleToFit(2);
       setMobileView(scale, -panel.width * scale / 2);
@@ -153,14 +153,10 @@
     update();
     await wait(FOLD_MS);
 
-    // Fold 1: 2 | 5 -> 1. The zoom-in happens with the physical fold,
-    // not as a separate camera jump after it.
+    // Second fold: bring panel 5 back over panel 2. Panel 2 must NOT
+    // rotate over panel 5. The final outside face is panel 6, revealed directly.
     if (phone) setMobileView(1, 0);
     state = 0;
-    update();
-    await wait(FOLD_MS);
-
-    // Turn the closed sheet over to show only panel 6.
     showBack = true;
     update();
     await wait(FOLD_MS);
