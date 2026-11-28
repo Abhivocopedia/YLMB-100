@@ -3,6 +3,7 @@
 
   const $ = id => document.getElementById(id);
   const windowEl = $('window');
+  const viewer = document.querySelector('.viewer');
   const sheet = $('sheet');
   const nextButton = $('nextButton');
   const backButton = $('backButton');
@@ -546,30 +547,43 @@
   nextButton.addEventListener('click', advance);
   backButton.addEventListener('click', reverse);
 
-  windowEl.addEventListener('pointerdown', event => {
+  // Touch/swipe anywhere in the viewer. Horizontal swipes keep their existing
+  // direction-based navigation; a normal tap is handled by the screen-side rule below.
+  viewer.addEventListener('pointerdown', event => {
     if (event.pointerType === 'touch' || event.pointerType === 'pen') {
       pointerStart = { x: event.clientX, y: event.clientY };
+      try {
+        viewer.setPointerCapture(event.pointerId);
+      } catch (_) {
+        // Pointer capture is optional; normal pointer events still work without it.
+      }
     }
   });
 
-  windowEl.addEventListener('pointerup', event => {
+  viewer.addEventListener('pointerup', event => {
     if (!pointerStart) return;
 
     const dx = event.clientX - pointerStart.x;
     const dy = event.clientY - pointerStart.y;
     pointerStart = null;
 
+    // A swipe has priority over tap navigation and must not trigger a second action.
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
 
     suppressClick = true;
-    window.setTimeout(() => { suppressClick = false; }, 350);
+    window.setTimeout(() => { suppressClick = false; }, 500);
 
     if (dx < 0) advance();
     else reverse();
   });
 
-  windowEl.addEventListener('click', () => {
-    if (!suppressClick) advance();
+  viewer.addEventListener('click', event => {
+    if (suppressClick) return;
+
+    // Use the full screen midpoint, not the invitation's changing panel bounds:
+    // right half advances, left half reverses on both desktop and phone.
+    if (event.clientX >= window.innerWidth / 2) advance();
+    else reverse();
   });
 
   document.addEventListener('keydown', event => {
