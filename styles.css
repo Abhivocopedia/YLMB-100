@@ -33,7 +33,6 @@
 .upload-button{display:inline-flex;justify-content:center;align-items:center;padding:12px 20px;border:1px solid #e5b8ed;border-radius:28px;background:linear-gradient(110deg,#a956b2,#6e287d);color:#fff;font:600 12px 'DM Sans';cursor:pointer;box-shadow:0 6px 18px #17051c55}
 #pdfPicker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.loader-footnote{margin-bottom:0!important;font-size:10px!important;color:#b995c2!important}.loader-footnote code{color:#efdbf4}
 
-.sheet[data-state="2"] .middle-flap .back{opacity:0;background:transparent;border:0;box-shadow:none}
 
 /* Turn the closed card over in 3D to inspect its reverse face. */
 .window{transform-style:preserve-3d;transition:width var(--turn),transform var(--turn)}
@@ -103,7 +102,6 @@
   .sheet{height:var(--panel-h)}
   .leaf-face,.base-panel,.back-view{width:var(--panel-w);height:var(--panel-h)}
   .cover-leaf,.middle-flap{width:var(--panel-w);height:var(--panel-h)}
-  .base-panel.panel-3{left:var(--panel-w)}
   .base-panel.panel-4{left:calc(var(--panel-w)*2)}
   .window[data-state="0"]{width:var(--panel-w)}
   .window[data-state="1"]{width:calc(var(--panel-w)*2)}
@@ -125,23 +123,17 @@
   max-width:none;
   object-fit:fill;
 }
-.middle-flap{
-  transform-origin:center center;
-}
 .sheet[data-state="2"] .middle-flap{
   transform:rotateY(-180deg);
 }
-.sheet[data-state="2"] .base-panel.panel-4{
-  visibility:visible;
-}
 
-/* On phones the spread stays wider than the viewport; the camera moves to each leaf. */
+/* Phone camera: the sheet keeps its true three-panel geometry while the view zooms. */
 @media (max-width:760px),(max-height:560px) and (pointer:coarse){
   .window{
     width:var(--panel-w)!important;
     height:var(--panel-h);
     overflow:visible;
-    transform-origin:left center;
+    transform-origin:center center;
   }
   .window[data-state="0"],.window[data-state="1"],.window[data-state="2"]{
     width:var(--panel-w)!important;
