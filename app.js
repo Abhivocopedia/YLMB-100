@@ -18,7 +18,7 @@
   function setLoader(title,message,progress=0){loaderTitle.textContent=title;loaderMessage.textContent=message;loaderProgress.style.width=`${Math.max(0,Math.min(100,progress))}%`;loader.classList.remove('is-hidden');}
   function hideLoader(){loader.classList.add('is-hidden');}
   function update(){
-    const s=stages[state];windowEl.dataset.state=String(state);sheet.dataset.state=String(state);sheet.classList.toggle('show-back',showBack);
+    const s=stages[state];windowEl.dataset.state=String(state);sheet.dataset.state=String(state);sheet.classList.toggle('show-back',showBack);windowEl.classList.toggle('show-back',showBack);
     label.textContent=showBack?'THE INVITATION · BACK COVER':s.label;copy.textContent=showBack?'Back cover · Panel 6':s.copy;
     next.textContent=showBack?'Return to front →':s.action;back.disabled=!loaded||busy||(state===0&&!showBack);next.disabled=!loaded||busy;turnOver.disabled=!loaded||busy;turnOver.hidden=state!==0;
     turnOver.textContent=showBack?'View front ↻':'Turn over ↻';dots.forEach((dot,i)=>dot.classList.toggle('active',i===state));
