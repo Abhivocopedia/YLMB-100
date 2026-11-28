@@ -49,7 +49,7 @@
     {
       label: 'THE INVITATION · FULLY OPEN',
       copy: 'Fully open · Panels 2 | 3 | 4',
-      action: 'Fold closed ↶',
+      action: 'Fold & turn over ↻',
       hint: '↶ Swipe right to fold back'
     }
   ];
@@ -190,13 +190,61 @@
     else setDesktopStage(target);
   }
 
+
+  function closeEverythingAndTurnOver() {
+    if (!loaded || busy || state !== 2) return;
+
+    const phone = isPhone();
+    const duration = reducedMotion() ? 40 : FOLD_MS;
+    const panel = panelSize();
+
+    busy = true;
+    playFoldSound();
+
+    // Pull back to show the complete inside spread before folding the centre flap.
+    if (phone) {
+      const scale = scaleToFit(2);
+      const shift = (panel.width - panel.width * 3 * scale) / 2;
+      setMobileView(scale, shift);
+    }
+
+    // First fold: 2 | 3 | 4 -> 2 | 5.
+    state = 1;
+    showBack = false;
+    update();
+
+    window.setTimeout(() => {
+      // Focus the remaining cover fold, then close 2 | 5 -> 1.
+      if (phone) setMobileView(1, 0);
+      state = 0;
+      update();
+
+      window.setTimeout(() => {
+        // The closed sheet now turns over automatically to the real back cover (6).
+        if (phone) setMobileView(1, 0);
+        showBack = true;
+        playFoldSound();
+        update();
+
+        window.setTimeout(() => {
+          busy = false;
+          update();
+        }, duration);
+      }, duration);
+    }, duration);
+  }
+
   function advance() {
     if (showBack) {
       showBack = false;
       update();
       return;
     }
-    setStage(state === 2 ? 1 : state + 1);
+    if (state === 2) {
+      closeEverythingAndTurnOver();
+      return;
+    }
+    setStage(state + 1);
   }
 
   function reverse() {
@@ -215,10 +263,10 @@
 
     // Keep each PDF side as ONE continuous image. The panel faces display
     // offsets of that exact image, so the artwork at both fold joints lines up.
-    // Outside PDF: left=back cover, centre=fold-in flap, right=front cover.
-    // Inside PDF: left=front-cover reverse, centre=inside middle, right=inside right.
+    // Outside PDF, left to right: panel 5 | panel 6 | panel 1.
+    // Inside PDF, left to right: panel 2 | panel 3 | panel 4.
     const sides = [
-      { pageNumber: 1, ids: ['face6', 'face5', 'face1'] },
+      { pageNumber: 1, ids: ['face5', 'face6', 'face1'] },
       { pageNumber: 2, ids: ['face2', 'face3', 'face4'] }
     ];
 
