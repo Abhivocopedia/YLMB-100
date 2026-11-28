@@ -226,7 +226,7 @@ body{
 }
 
 /* Phone: preserve the same paper/fold geometry; the camera zooms to each spread. */
-@media(max-width:760px),(max-height:560px) and (pointer:coarse){
+@media(max-width:760px) and (pointer:coarse),(max-height:560px) and (pointer:coarse){
   :root{
     --paper-width:min(82vw,calc((100dvh - 28px)/2.121212));
     --paper-height:calc(var(--paper-width)*2.121212);
@@ -298,6 +298,6 @@ body{
 #pdfPicker{display:none!important}
 .loader-footnote{display:none!important}
 
-@media(max-width:760px),(max-height:560px) and (pointer:coarse){
+@media(max-width:760px) and (pointer:coarse),(max-height:560px) and (pointer:coarse){
   .window.show-back{width:var(--paper-width)!important}
 }
