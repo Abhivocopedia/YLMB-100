@@ -160,7 +160,7 @@
     const panel = panelSize();
     const panelCount = widestSpread + 1;
     const zoomOut = scaleToFit(widestSpread);
-    const zoomShift = (panel.width - panel.width * panelCount * zoomOut) / 2;
+    const zoomShift = -panel.width * zoomOut * (panelCount - 1) / 2;
 
     busy = true;
     showBack = false;
@@ -204,7 +204,7 @@
     // Pull back to show all three inside panels while the second fold closes.
     if (phone) {
       const scale = scaleToFit(2);
-      const shift = (panel.width - panel.width * 3 * scale) / 2;
+      const shift = -panel.width * scale;
       setMobileView(scale, shift);
     }
 
